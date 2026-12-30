@@ -1,0 +1,44 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--page-pad);
+}
+
+.card {
+  max-width: 34ch;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.dek {
+  color: var(--ink-secondary);
+}
+
+.signin {
+  margin-top: var(--space-2);
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+  cursor: pointer;
+}
+
+.signin:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}

@@ -1,0 +1,113 @@
+// TanStack Query hooks over the yiv SDK. Components use these, never the SDK or
+// fetch directly (decisions/0007). Mutations invalidate the roadmap so the view
+// reflects writes; cache keys live in `keys`.
+
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  yiv,
+  type CreateItemInput,
+  type MoveItemInput,
+  type Status,
+  type UpdateItemInput,
+} from "../sdk";
+
+export const keys = {
+  me: ["me"] as const,
+  themes: ["themes"] as const,
+  roadmap: (year?: number) => ["roadmap", year ?? "current"] as const,
+  itemUpdates: (id: string) => ["item-updates", id] as const,
+};
+
+// --- queries ----------------------------------------------------------------
+
+export function useMe() {
+  return useQuery({ queryKey: keys.me, queryFn: yiv.auth.me, retry: false });
+}
+
+export function useThemes() {
+  // The theme vocabulary is fixed; cache it for the session.
+  return useQuery({ queryKey: keys.themes, queryFn: yiv.themes.list, staleTime: Infinity });
+}
+
+export function useRoadmap(year?: number) {
+  return useQuery({ queryKey: keys.roadmap(year), queryFn: () => yiv.roadmap.get(year) });
+}
+
+export function useItemUpdates(id: string) {
+  return useQuery({ queryKey: keys.itemUpdates(id), queryFn: () => yiv.items.updates(id) });
+}
+
+// --- mutations --------------------------------------------------------------
+
+/** Invalidate every roadmap query (any year) after a write. */
+function useRoadmapInvalidator() {
+  const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: ["roadmap"] });
+}
+
+export function useCreateItem() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: (input: CreateItemInput) => yiv.items.create(input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateItem() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateItemInput }) =>
+      yiv.items.update(id, input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useMoveItem() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: MoveItemInput }) =>
+      yiv.items.move(id, input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useSetStatus() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: Status }) =>
+      yiv.items.setStatus(id, status),
+    onSuccess: invalidate,
+  });
+}
+
+export function useAddNote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: string }) => yiv.items.addNote(id, body),
+    onSuccess: (_data, { id }) => {
+      qc.invalidateQueries({ queryKey: ["roadmap"] });
+      qc.invalidateQueries({ queryKey: keys.itemUpdates(id) });
+    },
+  });
+}
+
+export function useReorderQuarter() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: ({ quarter, orderedIds }: { quarter: number; orderedIds: string[] }) =>
+      yiv.items.reorder(quarter, orderedIds),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteItem() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: (id: string) => yiv.items.remove(id),
+    onSuccess: invalidate,
+  });
+}
