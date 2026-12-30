@@ -1,0 +1,125 @@
+/* Shared styles for the add/edit forms (AddEntryForm, ItemEditor). Quiet,
+   token-driven panels that sit inside the editorial spread. */
+
+.panel {
+  margin: var(--space-4) 0 var(--space-5) 26px;
+  padding: var(--space-5);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.groupTitle {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-secondary);
+  text-transform: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field--grow {
+  flex: 1 1 220px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-secondary);
+}
+
+.select,
+.input {
+  font-family: var(--font-text);
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface-page);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+}
+
+.select:focus,
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.spacer {
+  margin-left: auto;
+}
+
+.danger {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  background: none;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+}
+.danger:hover {
+  text-decoration: underline;
+}
+
+.error {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* Small inline action buttons shown on each entry (edit toggle, drag handle). */
+.entryAction {
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.entryAction:hover {
+  color: var(--accent);
+}
+
+.handle {
+  cursor: grab;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1;
+  touch-action: none;
+}
+.handle:active {
+  cursor: grabbing;
+}

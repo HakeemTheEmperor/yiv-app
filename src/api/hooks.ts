@@ -100,7 +100,9 @@ export function useReorderQuarter() {
   return useMutation({
     mutationFn: ({ quarter, orderedIds }: { quarter: number; orderedIds: string[] }) =>
       yiv.items.reorder(quarter, orderedIds),
-    onSuccess: invalidate,
+    // Resync on settle (success or failure) so a rejected optimistic reorder
+    // snaps back to the server's order.
+    onSettled: invalidate,
   });
 }
 

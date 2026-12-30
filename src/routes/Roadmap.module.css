@@ -97,6 +97,9 @@
   color: var(--ink-muted);
   font-style: italic;
 }
+.addRow {
+  margin-top: var(--space-4);
+}
 .state {
   margin-top: var(--space-6);
   color: var(--ink-secondary);
