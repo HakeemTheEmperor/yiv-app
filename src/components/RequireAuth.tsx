@@ -11,7 +11,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const me = useMe();
 
   if (me.isLoading) {
-    return <div className={styles.center}>Loading…</div>;
+    return (
+      <div className={styles.center} role="status" aria-busy="true">
+        Opening the year…
+      </div>
+    );
   }
   if (me.isError) {
     return <Navigate to="/login" replace />;

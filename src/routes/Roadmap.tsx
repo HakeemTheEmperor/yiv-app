@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StatusMarker, statusWords } from "../components";
+import { Button, StateNote, StatusMarker, statusWords } from "../components";
 import { useMe, useRoadmap } from "../api/hooks";
 import { yiv, type Status } from "../sdk";
 import { applyTheme, initialTheme, type Theme } from "../styles/theme";
@@ -20,8 +20,24 @@ export default function Roadmap() {
       <div className={styles.measure}>
         <Masthead year={roadmap.data?.year} login={me.data?.githubLogin} />
 
-        {roadmap.isLoading && <p className={styles.state}>Loading the roadmap…</p>}
-        {roadmap.isError && <p className={styles.state}>Could not load the roadmap.</p>}
+        {roadmap.isLoading && (
+          <StateNote kind="loading" title="Setting the year down…">
+            Reading your roadmap.
+          </StateNote>
+        )}
+
+        {roadmap.isError && (
+          <StateNote
+            kind="error"
+            title="The roadmap wouldn't load."
+            action={
+              <Button onClick={() => roadmap.refetch()}>Try again</Button>
+            }
+          >
+            Something went wrong reaching the server. Check your connection and
+            try again — if it keeps failing, the API may be down.
+          </StateNote>
+        )}
 
         {roadmap.data?.quarters.map((q) => (
           <SortableQuarter key={q.n} quarter={q} />

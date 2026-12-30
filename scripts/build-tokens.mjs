@@ -45,17 +45,14 @@ const FIXED_CLASS = {
   button: 'btn-text',
 }
 
-function resolveAlias(value, lightMap) {
+function resolveAlias(value) {
   // "{accent}" → var(--accent)
   const m = /^\{(.+)\}$/.exec(value)
   return m ? `var(--${m[1]})` : value
 }
 
 function colorVars(tokens, theme) {
-  const names = new Map(tokens.map((t) => [t.name, t.value[theme]]))
-  return tokens
-    .map((t) => `  --${t.name}:${resolveAlias(t.value[theme], names)};`)
-    .join('\n')
+  return tokens.map((t) => `  --${t.name}:${resolveAlias(t.value[theme])};`).join('\n')
 }
 
 function typeStyleDecls(style, family) {

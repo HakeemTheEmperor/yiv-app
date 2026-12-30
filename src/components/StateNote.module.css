@@ -1,0 +1,58 @@
+/* State note — loading / error / empty, in the editorial voice. Quiet ink on
+   paper, structure from a left rule rather than a card. */
+.note {
+  margin: var(--space-6) 0 0;
+  padding: var(--space-4) 0 var(--space-4) var(--space-5);
+  border-left: 2px solid var(--rule);
+}
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(18px, 2.1vw, 22px);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.body {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  max-width: 52ch;
+}
+.action {
+  margin-top: var(--space-4);
+}
+
+/* Loading: a hair quieter, with a gently pulsing rule (motion-safe only). */
+.loading {
+  color: var(--ink-secondary);
+}
+.loading .title {
+  color: var(--ink-secondary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading {
+    animation: statenote-pulse 1.4s ease-in-out infinite;
+  }
+}
+@keyframes statenote-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+/* Error: the one place a louder rule earns its keep — oxblood, the accent. */
+.error {
+  border-left-color: var(--accent);
+}
+
+/* Empty: an invitation, so it sits lighter than an error. */
+.empty {
+  border-left-style: dashed;
+}
+.empty .title {
+  font-style: italic;
+}

@@ -61,7 +61,9 @@ export function SortableQuarter({ quarter }: { quarter: Quarter }) {
     <section className={roadmap.qtr}>
       <SectionHeader label={quarter.label} months={quarter.months} count={count} />
 
-      {ordered.length === 0 && !adding && <p className={roadmap.empty}>Nothing planned yet.</p>}
+      {ordered.length === 0 && !adding && (
+        <p className={roadmap.empty}>Nothing planned yet — add the first entry below.</p>
+      )}
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={order} strategy={verticalListSortingStrategy}>
@@ -70,6 +72,12 @@ export function SortableQuarter({ quarter }: { quarter: Quarter }) {
           ))}
         </SortableContext>
       </DndContext>
+
+      {reorder.isError && (
+        <p className={roadmap.reorderError} role="alert">
+          Couldn't save the new order — it's been put back. Try again.
+        </p>
+      )}
 
       {adding ? (
         <AddEntryForm quarter={quarter.n} onClose={() => setAdding(false)} />

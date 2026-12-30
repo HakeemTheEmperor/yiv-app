@@ -7,8 +7,26 @@ The **YIV** web client — a React + Vite + TypeScript SPA. YIV is a year-record
 
 - React 19 + Vite + TypeScript
 - CSS Modules over design tokens (editorial / almanac look, full light + dark)
-- Planned: a namespaced `yiv` client SDK (`src/api`), TanStack Query, React
-  Router, dnd-kit (see `yiv-hq/decisions/0007`)
+- A namespaced `yiv` client SDK (`src/sdk`), TanStack Query hooks (`src/api`),
+  React Router, dnd-kit (see `yiv-hq/decisions/0007`)
+
+## Running (from a clean clone)
+
+Prerequisites: **Node 18+** and the API running locally (see
+`yiv-server/README.md` — start Postgres and the Go server first).
+
+```sh
+npm install
+npm run dev      # compiles tokens, then serves on http://localhost:5173
+```
+
+Open `http://localhost:5173` and sign in with GitHub. In dev, Vite proxies `/api`
+and `/auth` to the Go server at `http://localhost:8080` (override with the
+`YIV_API_TARGET` env var — see `vite.config.ts`), so the browser talks to one
+origin and the session cookie is first-party.
+
+The light/dark choice is persisted (`localStorage`, `data-theme` on `<html>`),
+and the UI respects `prefers-reduced-motion` and `prefers-color-scheme`.
 
 ## Design tokens
 
@@ -32,12 +50,30 @@ The theme is set by `data-theme` on `<html>` (see `src/styles/theme.ts`);
 ```
 scripts/build-tokens.mjs   tokens.json -> tokens.css
 src/
-  api/          yiv SDK + query hooks (p-201)
+  sdk/          namespaced yiv client SDK over fetch (p-201)
+  api/          TanStack Query client + hooks over the SDK (p-201)
   components/   design-system components (p-202)
   routes/       pages / routing (p-203+)
   styles/       base.css, generated tokens.css, theme.ts
-  App.tsx       base layout shell
+  App.tsx       routes shell
 ```
+
+## Deploy
+
+Target is TBD, but the shape (see `yiv-hq/decisions/0008`): the SPA is static
+files served from a subdomain under the same parent domain as the API (e.g.
+`app.yiv.app` with the API at `api.yiv.app`).
+
+```sh
+npm run build    # typecheck + production build -> dist/
+```
+
+- **Output:** `dist/` — static assets to upload to any static host / CDN.
+- **Routing:** it's a single-page app, so configure the host to serve
+  `index.html` for unknown paths (SPA fallback).
+- **API origin:** in production the SPA and API share a parent domain, so
+  requests go to `/api` and `/auth` on the same origin as the page — no build-
+  time API URL is needed. (The Vite dev proxy is dev-only.)
 
 ## Where things are decided
 
