@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth } from "./components/RequireAuth";
 import GalleryRoute from "./routes/GalleryRoute";
 import LoginRoute from "./routes/LoginRoute";
-import RoadmapRoute from "./routes/RoadmapRoute";
+import Roadmap from "./routes/Roadmap";
 
 // The app's routes. "/" is the roadmap, guarded by RequireAuth; "/login" is the
 // public sign-in landing. Data flows components → hooks → the yiv SDK → the API.
@@ -16,7 +16,7 @@ export default function App() {
           path="/"
           element={
             <RequireAuth>
-              <RoadmapRoute />
+              <Roadmap />
             </RequireAuth>
           }
         />

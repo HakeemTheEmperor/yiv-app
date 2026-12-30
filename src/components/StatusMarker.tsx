@@ -46,7 +46,7 @@ export function CorrectionMark({
   return (
     <span className={`${styles.slip} ${pulledIn ? styles.slipPulled : ""}`}>
       <span className={styles.slipOld}>{from}</span>
-      <span className={styles.slipCaret}>→</span>
+      <span className={styles.slipCaret} aria-hidden="true">{"‸"}</span>
       <span className={styles.slipNew}>{to}</span>
     </span>
   );

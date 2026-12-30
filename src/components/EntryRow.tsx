@@ -9,6 +9,8 @@ export interface EntryRowProps {
   theme: string;
   status: Status;
   description?: string;
+  /** Overrides the status word in the meta row (e.g. "Moved to Q4" on a slip). */
+  statusLabel?: string;
   /** Present when the item has slipped; drives the correction mark + moved status. */
   slip?: { from: string; to: string; pulledIn?: boolean };
   /** An optional marginal note (date + text). */
@@ -22,7 +24,16 @@ export interface EntryRowProps {
  * (struck through when dropped), theme + status meta, description, the
  * correction mark when it slipped, and an optional note in the margin.
  */
-export function EntryRow({ title, theme, status, description, slip, note, actions }: EntryRowProps) {
+export function EntryRow({
+  title,
+  theme,
+  status,
+  description,
+  statusLabel,
+  slip,
+  note,
+  actions,
+}: EntryRowProps) {
   const dropped = status === "dropped";
   return (
     <article className={styles.entry}>
@@ -38,7 +49,7 @@ export function EntryRow({ title, theme, status, description, slip, note, action
         <div className={styles.meta}>
           <Tag>{theme}</Tag>
           <span className={`${styles.status} ${slip ? styles.statusMoved : ""}`}>
-            {statusWords[status]}
+            {statusLabel ?? statusWords[status]}
           </span>
         </div>
 

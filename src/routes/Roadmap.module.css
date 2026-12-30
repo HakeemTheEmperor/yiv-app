@@ -1,0 +1,103 @@
+/* Roadmap spread — ported from design/reference (page, masthead, legend, qtr).
+   Entries and quarter headers bring their own component styles. */
+.page {
+  min-height: 100vh;
+  background: var(--surface-page);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.5;
+  padding: var(--space-section) var(--page-pad) var(--space-8);
+  -webkit-font-smoothing: antialiased;
+}
+.measure {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+.mastTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.wordmark {
+  font-family: var(--font-text);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  font-size: 14px;
+}
+.mastRight {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.mastTag {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.who {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.link {
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.link:hover {
+  color: var(--accent);
+}
+
+.year {
+  font-family: var(--font-display);
+  font-weight: 360;
+  font-size: clamp(76px, 11vw, 128px);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  margin: 14px 0 0;
+}
+.dek {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 360;
+  font-size: clamp(17px, 2.1vw, 22px);
+  color: var(--ink-secondary);
+  margin: 12px 0 0;
+  max-width: 32ch;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  align-items: center;
+  margin: 30px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.qtr {
+  margin-top: var(--space-section);
+}
+.empty {
+  margin: var(--space-5) 0 0;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+.state {
+  margin-top: var(--space-6);
+  color: var(--ink-secondary);
+}
