@@ -1,0 +1,46 @@
+/* Button — ported from design/reference/components.css. */
+.btn {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 13px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--field-border);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.ghost:hover:not(:disabled) {
+  text-decoration: underline;
+}

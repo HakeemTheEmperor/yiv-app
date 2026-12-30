@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth } from "./components/RequireAuth";
+import GalleryRoute from "./routes/GalleryRoute";
 import LoginRoute from "./routes/LoginRoute";
 import RoadmapRoute from "./routes/RoadmapRoute";
 
@@ -10,6 +11,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginRoute />} />
+        <Route path="/gallery" element={<GalleryRoute />} />
         <Route
           path="/"
           element={

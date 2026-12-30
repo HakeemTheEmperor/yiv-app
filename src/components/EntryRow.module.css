@@ -1,0 +1,102 @@
+/* Entry row — ported from design/reference/components.css. */
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 44px;
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.main {
+  flex: 999 1 400px;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+.markerAlign {
+  display: inline-flex;
+  margin-top: 8px;
+}
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 2.3vw, 26px);
+  line-height: 1.18;
+  margin: 0;
+  min-width: 0;
+}
+.titleDropped {
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-muted);
+  color: var(--ink-secondary);
+}
+.actions {
+  margin-left: auto;
+  align-self: center;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 9px 0 0 26px;
+  font-size: 13px;
+}
+.status {
+  color: var(--ink-secondary);
+}
+.statusMoved {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.correction {
+  margin: 5px 0 0 26px;
+}
+
+.desc {
+  margin: 9px 0 0 26px;
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+  max-width: 54ch;
+}
+
+/* Marginalia (dated updates) */
+.marginNote {
+  flex: 1 1 180px;
+  min-width: 0;
+  align-self: center;
+}
+.noteDate {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.noteText {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+  line-height: 1.38;
+}
+
+/* Mobile: the note becomes an inset block under the entry, not a side column. */
+@media (max-width: 640px) {
+  .entry {
+    gap: 0;
+  }
+  .marginNote {
+    flex-basis: 100%;
+    align-self: stretch;
+    margin: 11px 0 0 23px;
+    padding-left: 12px;
+    border-left: 1px solid var(--rule);
+  }
+}

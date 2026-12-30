@@ -1,0 +1,8 @@
+/* Tag (theme label) — ported from design/reference/components.css. */
+.tag {
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+.secondary {
+  color: var(--secondary);
+}

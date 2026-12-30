@@ -1,0 +1,59 @@
+/* Status rings — status by shape (open → part-filled → filled). Ported from
+   design/reference/components.css. */
+.ring {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-block;
+}
+
+.planned {
+  border: 1.5px solid var(--ink-secondary);
+}
+
+.inProgress {
+  border: 1.5px solid var(--ink);
+  position: relative;
+}
+.inProgress::after {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.done {
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+.dropped {
+  border: 1.5px solid var(--ink-muted);
+}
+
+/* Correction mark (slip). Forward slip = oxblood; pull-in = quiet slate. */
+.slip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.slipOld {
+  text-decoration: line-through;
+  color: var(--ink-secondary);
+}
+.slipCaret {
+  color: var(--accent);
+  font-size: 11px;
+}
+.slipNew {
+  color: var(--accent);
+  font-weight: 600;
+}
+.slipPulled .slipCaret,
+.slipPulled .slipNew {
+  color: var(--secondary);
+}
