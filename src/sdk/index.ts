@@ -8,15 +8,23 @@
 // to the API origin (e.g. https://api.yiv.app).
 
 import type {
+  Attachment,
   CreateItemInput,
+  CreateRecordInput,
+  Edition,
+  EditionsResponse,
   Item,
+  JournalRecord,
   Me,
   MoveItemInput,
   Roadmap,
+  RecordFilters,
   Status,
   Theme,
   Update,
   UpdateItemInput,
+  UpdateRecordInput,
+  UploadProgress,
 } from "./types";
 
 export * from "./types";
@@ -62,6 +70,49 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
   return data as T;
 }
 
+/**
+ * upload sends one file as multipart/form-data (no JSON content-type) and
+ * reports progress. It uses XMLHttpRequest because fetch exposes no upload
+ * progress events; errors still unwrap to a YivError, like request().
+ */
+function upload<T>(path: string, file: File, onProgress?: (p: UploadProgress) => void): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const form = new FormData();
+    form.append("file", file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_BASE}${path}`);
+    xhr.withCredentials = true;
+
+    if (onProgress) {
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress({ loaded: e.loaded, total: e.total });
+      };
+    }
+    xhr.onload = () => {
+      const text = xhr.responseText;
+      const data = text ? JSON.parse(text) : undefined;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data as T);
+        return;
+      }
+      reject(new YivError(xhr.status, data?.error?.code ?? "internal", data?.error?.message ?? xhr.statusText));
+    };
+    xhr.onerror = () => reject(new YivError(0, "network", "network error during upload"));
+    xhr.send(form);
+  });
+}
+
+/** buildQuery turns defined filters into a "?a=b&c=d" string (or ""). */
+function buildQuery(params: Record<string, string | number | undefined>): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== "") q.set(k, String(v));
+  }
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}
+
 export const yiv = {
   auth: {
     /** Browser redirect to GitHub (the one non-fetch call — decisions/0007). */
@@ -96,5 +147,30 @@ export const yiv = {
     reorder: (quarter: number, orderedIds: string[]) =>
       request<{ ok: boolean }>("POST", `/api/quarters/${quarter}/reorder`, { orderedIds }),
     remove: (id: string) => request<void>("DELETE", `/api/items/${id}`),
+  },
+
+  records: {
+    list: (filters: RecordFilters = {}) =>
+      request<{ records: JournalRecord[] }>(
+        "GET",
+        `/api/records${buildQuery({ year: filters.year, kind: filters.kind, themeId: filters.themeId })}`,
+      ).then((r) => r.records),
+    create: (input: CreateRecordInput) => request<JournalRecord>("POST", "/api/records", input),
+    update: (id: string, input: UpdateRecordInput) =>
+      request<JournalRecord>("PATCH", `/api/records/${id}`, input),
+    remove: (id: string) => request<void>("DELETE", `/api/records/${id}`),
+  },
+
+  attachments: {
+    upload: (recordId: string, file: File, onProgress?: (p: UploadProgress) => void) =>
+      upload<Attachment>(`/api/records/${recordId}/attachments`, file, onProgress),
+    remove: (id: string) => request<void>("DELETE", `/api/attachments/${id}`),
+    /** Absolute URL for an <img src>, correct even when the API is on another origin. */
+    url: (id: string) => `${API_BASE}/api/attachments/${id}`,
+  },
+
+  editions: {
+    list: () => request<EditionsResponse>("GET", "/api/editions"),
+    create: (year: number) => request<Edition>("POST", "/api/editions", { year }),
   },
 };

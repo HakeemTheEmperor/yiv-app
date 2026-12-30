@@ -89,3 +89,92 @@ export interface MoveItemInput {
   /** omit to leave the date; null to clear it; a "YYYY-MM-DD" string to set it. */
   targetDate?: string | null;
 }
+
+// --- v1: records, attachments, editions -------------------------------------
+// The entity the API calls "Record" is named JournalRecord here: a bare
+// `Record` would shadow TypeScript's built-in Record<K, V> utility, which this
+// app uses (e.g. Record<RecordKind, string> label maps).
+
+export type RecordKind = "job" | "contribution" | "project";
+export type RecordSource = "manual" | "github";
+
+/** Kind-specific extras, echoed through as-is (job/contribution/project). */
+export type RecordDetails = { [key: string]: unknown };
+
+export interface Attachment {
+  id: string;
+  recordId: string;
+  /** Relative API path ("/api/attachments/{id}"). Use yiv.attachments.url(id)
+   *  for an absolute src that works when the API is on another origin. */
+  url: string;
+  contentType: string;
+  byteSize: number;
+  width: number | null;
+  height: number | null;
+  sortOrder: number;
+}
+
+export interface JournalRecord {
+  id: string;
+  kind: RecordKind;
+  title: string;
+  description: string;
+  theme: ThemeLite | null;
+  url: string | null;
+  occurredOn: string; // YYYY-MM-DD
+  endedOn: string | null;
+  source: RecordSource;
+  roadmapItemId: string | null;
+  details: RecordDetails;
+  attachments: Attachment[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type EditionState = "live" | "grace" | "sealed";
+
+export interface Edition {
+  year: number;
+  state: EditionState;
+  current: boolean;
+}
+
+export interface EditionsResponse {
+  editions: Edition[];
+  window: { min: number; max: number };
+}
+
+// --- v1 request inputs ------------------------------------------------------
+
+export interface RecordFilters {
+  year?: number;
+  kind?: RecordKind;
+  themeId?: number;
+}
+
+export interface CreateRecordInput {
+  kind: RecordKind;
+  title: string;
+  description?: string;
+  themeId?: number;
+  url?: string;
+  occurredOn: string; // YYYY-MM-DD
+  endedOn?: string;
+  roadmapItemId?: string;
+  details?: RecordDetails;
+}
+
+export interface UpdateRecordInput {
+  title?: string;
+  description?: string;
+  themeId?: number;
+  url?: string;
+  endedOn?: string;
+  details?: RecordDetails;
+}
+
+/** Bytes uploaded / total, for an upload progress callback. */
+export interface UploadProgress {
+  loaded: number;
+  total: number;
+}

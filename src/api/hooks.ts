@@ -10,9 +10,13 @@ import {
 import {
   yiv,
   type CreateItemInput,
+  type CreateRecordInput,
   type MoveItemInput,
+  type RecordFilters,
   type Status,
   type UpdateItemInput,
+  type UpdateRecordInput,
+  type UploadProgress,
 } from "../sdk";
 
 export const keys = {
@@ -20,6 +24,8 @@ export const keys = {
   themes: ["themes"] as const,
   roadmap: (year?: number) => ["roadmap", year ?? "current"] as const,
   itemUpdates: (id: string) => ["item-updates", id] as const,
+  records: (filters?: RecordFilters) => ["records", filters ?? {}] as const,
+  editions: ["editions"] as const,
 };
 
 // --- queries ----------------------------------------------------------------
@@ -39,6 +45,14 @@ export function useRoadmap(year?: number) {
 
 export function useItemUpdates(id: string) {
   return useQuery({ queryKey: keys.itemUpdates(id), queryFn: () => yiv.items.updates(id) });
+}
+
+export function useRecords(filters: RecordFilters = {}) {
+  return useQuery({ queryKey: keys.records(filters), queryFn: () => yiv.records.list(filters) });
+}
+
+export function useEditions() {
+  return useQuery({ queryKey: keys.editions, queryFn: yiv.editions.list });
 }
 
 // --- mutations --------------------------------------------------------------
@@ -111,5 +125,70 @@ export function useDeleteItem() {
   return useMutation({
     mutationFn: (id: string) => yiv.items.remove(id),
     onSuccess: invalidate,
+  });
+}
+
+// --- v1: records, attachments, editions -------------------------------------
+
+/** Invalidate every records (journal) query after a write. */
+function useJournalInvalidator() {
+  const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: ["records"] });
+}
+
+export function useCreateRecord() {
+  const invalidate = useJournalInvalidator();
+  return useMutation({
+    mutationFn: (input: CreateRecordInput) => yiv.records.create(input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateRecord() {
+  const invalidate = useJournalInvalidator();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateRecordInput }) =>
+      yiv.records.update(id, input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteRecord() {
+  const invalidate = useJournalInvalidator();
+  return useMutation({
+    mutationFn: (id: string) => yiv.records.remove(id),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUploadAttachment() {
+  const invalidate = useJournalInvalidator();
+  return useMutation({
+    mutationFn: ({
+      recordId,
+      file,
+      onProgress,
+    }: {
+      recordId: string;
+      file: File;
+      onProgress?: (p: UploadProgress) => void;
+    }) => yiv.attachments.upload(recordId, file, onProgress),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteAttachment() {
+  const invalidate = useJournalInvalidator();
+  return useMutation({
+    mutationFn: (id: string) => yiv.attachments.remove(id),
+    onSuccess: invalidate,
+  });
+}
+
+export function useCreateEdition() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (year: number) => yiv.editions.create(year),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.editions }),
   });
 }
