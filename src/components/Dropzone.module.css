@@ -18,6 +18,11 @@
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--surface-sunken);
+  cursor: grab;
+  touch-action: none;
+}
+.thumb:active {
+  cursor: grabbing;
 }
 .thumb img {
   display: block;

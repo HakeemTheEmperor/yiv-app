@@ -1,5 +1,22 @@
 import { useRef, useState } from "react";
-import { useDeleteAttachment, useUploadAttachment } from "../api/hooks";
+import {
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  horizontalListSortingStrategy,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useDeleteAttachment, useReorderAttachments, useUploadAttachment } from "../api/hooks";
 import { yiv, type Attachment } from "../sdk";
 import styles from "./Dropzone.module.css";
 
@@ -19,9 +36,8 @@ interface Upload {
 
 // A hand-rolled drag-and-drop dropzone (no new dependency — decisions/0012):
 // drop or pick image files, each uploaded through yiv.attachments.upload with a
-// progress bar; existing images show as thumbnails you can delete. Reordering
-// is not offered — the server has no attachment-reorder endpoint; images keep
-// their upload order (sortOrder).
+// progress bar; existing images show as thumbnails you can drag to reorder
+// (persisted via the reorder endpoint, decisions/0015) or delete.
 export function Dropzone({
   recordId,
   attachments,
@@ -40,9 +56,33 @@ export function Dropzone({
 
   const upload = useUploadAttachment();
   const del = useDeleteAttachment();
+  const reorder = useReorderAttachments();
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
   const remaining = MAX_PER_RECORD - items.length - uploads.length;
+
+  function onDragEnd(e: DragEndEvent) {
+    const { active, over } = e;
+    if (!over || active.id === over.id) return;
+    const oldIndex = items.findIndex((a) => a.id === active.id);
+    const newIndex = items.findIndex((a) => a.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+    const prev = items;
+    const next = arrayMove(items, oldIndex, newIndex);
+    setItems(next); // optimistic
+    reorder.mutate(
+      { recordId, orderedIds: next.map((a) => a.id) },
+      {
+        onSuccess: (list) => setItems([...list].sort((a, b) => a.sortOrder - b.sortOrder)),
+        onError: () => setItems(prev),
+      },
+    );
+  }
 
   function handleFiles(fileList: FileList | null) {
     if (!fileList) return;
@@ -102,21 +142,18 @@ export function Dropzone({
   return (
     <div className={styles.wrap}>
       {items.length > 0 && (
-        <div className={styles.grid}>
-          {items.map((a) => (
-            <figure key={a.id} className={styles.thumb}>
-              <img src={yiv.attachments.url(a.id)} alt="" loading="lazy" />
-              <button
-                type="button"
-                className={styles.remove}
-                onClick={() => removeImage(a.id)}
-                aria-label="Remove image"
-              >
-                ✕
-              </button>
-            </figure>
-          ))}
-        </div>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext
+            items={items.map((a) => a.id)}
+            strategy={horizontalListSortingStrategy}
+          >
+            <div className={styles.grid}>
+              {items.map((a) => (
+                <SortableThumb key={a.id} att={a} onRemove={() => removeImage(a.id)} />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
       )}
 
       {uploads.map((u) => (
@@ -175,5 +212,38 @@ export function Dropzone({
         </p>
       )}
     </div>
+  );
+}
+
+// One reorderable thumbnail. The whole figure is the drag handle; the remove
+// button stops the pointer so a click deletes instead of starting a drag.
+function SortableThumb({ att, onRemove }: { att: Attachment; onRemove: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: att.id,
+  });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.6 : 1,
+  };
+  return (
+    <figure
+      ref={setNodeRef}
+      style={style}
+      className={styles.thumb}
+      {...attributes}
+      {...listeners}
+    >
+      <img src={yiv.attachments.url(att.id)} alt="" loading="lazy" draggable={false} />
+      <button
+        type="button"
+        className={styles.remove}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={onRemove}
+        aria-label="Remove image"
+      >
+        ✕
+      </button>
+    </figure>
   );
 }

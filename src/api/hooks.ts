@@ -185,6 +185,16 @@ export function useDeleteAttachment() {
   });
 }
 
+export function useReorderAttachments() {
+  const invalidate = useJournalInvalidator();
+  return useMutation({
+    mutationFn: ({ recordId, orderedIds }: { recordId: string; orderedIds: string[] }) =>
+      yiv.attachments.reorder(recordId, orderedIds),
+    // Resync on settle so a rejected optimistic reorder snaps back.
+    onSettled: invalidate,
+  });
+}
+
 export function useCreateEdition() {
   const qc = useQueryClient();
   return useMutation({

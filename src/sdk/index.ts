@@ -164,6 +164,13 @@ export const yiv = {
   attachments: {
     upload: (recordId: string, file: File, onProgress?: (p: UploadProgress) => void) =>
       upload<Attachment>(`/api/records/${recordId}/attachments`, file, onProgress),
+    /** Persist a new image order; returns the attachments in that order. */
+    reorder: (recordId: string, orderedIds: string[]) =>
+      request<{ attachments: Attachment[] }>(
+        "POST",
+        `/api/records/${recordId}/attachments/reorder`,
+        { orderedIds },
+      ).then((r) => r.attachments),
     remove: (id: string) => request<void>("DELETE", `/api/attachments/${id}`),
     /** Absolute URL for an <img src>, correct even when the API is on another origin. */
     url: (id: string) => `${API_BASE}/api/attachments/${id}`,
