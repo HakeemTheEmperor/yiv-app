@@ -67,20 +67,24 @@ src/
 
 ## Deploy
 
-Target is TBD, but the shape (see `yiv-hq/decisions/0008`): the SPA is static
-files served from a subdomain under the same parent domain as the API (e.g.
-`app.yiv.app` with the API at `api.yiv.app`).
+Deployed to **Cloudflare Pages** at `https://yiv.toluwalase.me`, with the API on
+Render at `https://api-yiv.toluwalase.me` — subdomains of one parent domain so
+the session cookie is first-party (`decisions/0008`, `0023`). The full operator
+walkthrough + runbook is **`yiv-hq/docs/DEPLOY.md`**.
 
 ```sh
 npm run build    # typecheck + production build -> dist/
 ```
 
-- **Output:** `dist/` — static assets to upload to any static host / CDN.
-- **Routing:** it's a single-page app, so configure the host to serve
-  `index.html` for unknown paths (SPA fallback).
-- **API origin:** in production the SPA and API share a parent domain, so
-  requests go to `/api` and `/auth` on the same origin as the page — no build-
-  time API URL is needed. (The Vite dev proxy is dev-only.)
+- **Output:** `dist/` — static assets (Pages builds this on every push to `main`).
+- **Routing:** it's a single-page app; `public/_redirects` (`/* /index.html 200`)
+  serves the shell for deep links / refreshes (SPA fallback).
+- **API origin:** in production the SPA and API are on **different subdomains**,
+  so the SDK reaches the API cross-origin via **CORS** (the API allows
+  `APP_ORIGIN` with credentials). Set the build var
+  **`VITE_API_URL=https://api-yiv.toluwalase.me`** — the SDK prefixes `/api` and
+  `/auth` with it and sends credentials, so the first-party cookie rides the
+  request. Leave it **empty in dev** (relative paths → the Vite proxy).
 
 ## Where things are decided
 
