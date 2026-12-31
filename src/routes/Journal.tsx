@@ -3,6 +3,7 @@ import { Button, RecordCard, StateNote } from "../components";
 import { useRecords, useThemes } from "../api/hooks";
 import { useEdition } from "../app/edition";
 import { RecordForm } from "./RecordForm";
+import { GithubPanel } from "./GithubPanel";
 import type { JournalRecord, RecordKind } from "../sdk";
 import styles from "./Journal.module.css";
 
@@ -69,6 +70,8 @@ export default function Journal() {
           + Add record
         </Button>
       </div>
+
+      <GithubPanel />
 
       <div className={styles.filters} role="group" aria-label="Filters">
         <label className={styles.filter}>

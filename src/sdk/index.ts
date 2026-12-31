@@ -13,6 +13,7 @@ import type {
   CreateRecordInput,
   Edition,
   EditionsResponse,
+  GitHubConnection,
   Item,
   JournalRecord,
   Me,
@@ -20,6 +21,7 @@ import type {
   Roadmap,
   RecordFilters,
   Status,
+  SyncResult,
   Theme,
   Update,
   UpdateItemInput,
@@ -180,5 +182,15 @@ export const yiv = {
   editions: {
     list: () => request<EditionsResponse>("GET", "/api/editions"),
     create: (year: number) => request<Edition>("POST", "/api/editions", { year }),
+  },
+
+  github: {
+    /** The current connection + status (connected/needs_reconnect/disconnected). */
+    connection: () => request<GitHubConnection>("GET", "/api/github/connection"),
+    /** Start the connect OAuth round-trip; returns the URL to navigate to. */
+    connect: () => request<{ authorizeUrl: string }>("POST", "/api/github/connect"),
+    /** Sync the given edition's pull requests; 409 needs_reconnect / 429 cooldown. */
+    sync: (year: number) => request<SyncResult>("POST", "/api/github/sync", { year }),
+    disconnect: () => request<void>("DELETE", "/api/github/connection"),
   },
 };

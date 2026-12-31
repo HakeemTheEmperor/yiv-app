@@ -178,3 +178,23 @@ export interface UploadProgress {
   loaded: number;
   total: number;
 }
+
+// --- v1.5: GitHub sync ------------------------------------------------------
+
+export type GitHubConnectionStatus = "disconnected" | "connected" | "needs_reconnect";
+
+/** The user's GitHub sync connection (docs/github-sync.md). */
+export interface GitHubConnection {
+  connected: boolean;
+  scopes: string;
+  githubLogin: string;
+  lastSyncedAt: string | null;
+  status: GitHubConnectionStatus;
+}
+
+/** What one sync run changed. */
+export interface SyncResult {
+  added: number;
+  updated: number;
+  skipped: number;
+}

@@ -46,6 +46,11 @@ export function RecordCard({
         <span className={styles.kind}>{kindWords[record.kind]}</span>
         <span className={styles.date}>{dates}</span>
         {record.theme && <Tag>{record.theme.name}</Tag>}
+        {record.source === "github" && (
+          <span className={styles.synced} title="Synced from GitHub">
+            synced
+          </span>
+        )}
         {onEdit && (
           <button type="button" className={styles.edit} onClick={onEdit}>
             Edit

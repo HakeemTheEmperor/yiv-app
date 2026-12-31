@@ -26,6 +26,7 @@ export const keys = {
   itemUpdates: (id: string) => ["item-updates", id] as const,
   records: (filters?: RecordFilters) => ["records", filters ?? {}] as const,
   editions: ["editions"] as const,
+  githubConnection: ["github-connection"] as const,
 };
 
 // --- queries ----------------------------------------------------------------
@@ -208,5 +209,31 @@ export function useCreateEdition() {
   return useMutation({
     mutationFn: (year: number) => yiv.editions.create(year),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.editions }),
+  });
+}
+
+// --- v1.5: GitHub sync ------------------------------------------------------
+
+export function useGithubConnection() {
+  return useQuery({ queryKey: keys.githubConnection, queryFn: yiv.github.connection });
+}
+
+/** Sync the viewed edition; refreshes the journal and the connection status. */
+export function useSyncYear() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (year: number) => yiv.github.sync(year),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["records"] });
+      qc.invalidateQueries({ queryKey: keys.githubConnection });
+    },
+  });
+}
+
+export function useDisconnectGithub() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => yiv.github.disconnect(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.githubConnection }),
   });
 }
