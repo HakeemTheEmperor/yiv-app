@@ -26,7 +26,13 @@ function formatDay(iso: string): string {
 // Fraunces, the note, an optional link out, a "fulfils" tie back to the
 // roadmap, and an inline image strip whose thumbnails open in a simple modal
 // (no lightbox dependency — decisions/0012).
-export function RecordCard({ record }: { record: JournalRecord }) {
+export function RecordCard({
+  record,
+  onEdit,
+}: {
+  record: JournalRecord;
+  onEdit?: () => void;
+}) {
   const [zoom, setZoom] = useState<string | null>(null);
 
   const dates =
@@ -40,6 +46,11 @@ export function RecordCard({ record }: { record: JournalRecord }) {
         <span className={styles.kind}>{kindWords[record.kind]}</span>
         <span className={styles.date}>{dates}</span>
         {record.theme && <Tag>{record.theme.name}</Tag>}
+        {onEdit && (
+          <button type="button" className={styles.edit} onClick={onEdit}>
+            Edit
+          </button>
+        )}
       </div>
 
       <h3 className={styles.title}>{record.title}</h3>

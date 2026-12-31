@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Button, RecordCard, StateNote } from "../components";
 import { useRecords, useThemes } from "../api/hooks";
 import { useEdition } from "../app/edition";
+import { RecordForm } from "./RecordForm";
 import type { JournalRecord, RecordKind } from "../sdk";
 import styles from "./Journal.module.css";
 
@@ -24,11 +25,16 @@ function monthLabel(key: string): string {
 // /api/records, grouped by month, filterable by kind and theme. The year comes
 // from the shared edition context, so the switcher scopes this surface too.
 export default function Journal() {
-  const { year } = useEdition();
+  const { year, readOnly } = useEdition();
   const themes = useThemes();
 
   const [kind, setKind] = useState<RecordKind | "">("");
   const [themeId, setThemeId] = useState<number | "">("");
+  // The record form, as a modal: `true` to add, a record to edit, null closed.
+  // Records are append-only even when the plan is sealed, so adding stays open;
+  // editing an existing record is hidden on a sealed edition (the server would
+  // reject it with 409 sealed anyway).
+  const [form, setForm] = useState<true | JournalRecord | null>(null);
 
   const records = useRecords({
     year,
@@ -54,10 +60,15 @@ export default function Journal() {
 
   return (
     <section>
-      <p className={styles.dek}>
-        The year as it was lived — the jobs, contributions, and projects, in the
-        order they happened.
-      </p>
+      <div className={styles.topRow}>
+        <p className={styles.dek}>
+          The year as it was lived — the jobs, contributions, and projects, in
+          the order they happened.
+        </p>
+        <Button variant="primary" onClick={() => setForm(true)}>
+          + Add record
+        </Button>
+      </div>
 
       <div className={styles.filters} role="group" aria-label="Filters">
         <label className={styles.filter}>
@@ -122,10 +133,21 @@ export default function Journal() {
         <div key={key} className={styles.month}>
           <h2 className={styles.monthHead}>{monthLabel(key)}</h2>
           {recs.map((r) => (
-            <RecordCard key={r.id} record={r} />
+            <RecordCard
+              key={r.id}
+              record={r}
+              onEdit={readOnly ? undefined : () => setForm(r)}
+            />
           ))}
         </div>
       ))}
+
+      {form && (
+        <RecordForm
+          record={form === true ? undefined : form}
+          onClose={() => setForm(null)}
+        />
+      )}
     </section>
   );
 }

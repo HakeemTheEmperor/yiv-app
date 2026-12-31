@@ -20,6 +20,20 @@
 .date {
   color: var(--ink-secondary);
 }
+.edit {
+  margin-left: auto;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.edit:hover {
+  color: var(--accent);
+}
 
 .title {
   font-family: var(--font-display);

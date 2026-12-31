@@ -9,3 +9,4 @@ export type { EntryRowProps } from "./EntryRow";
 export { Field } from "./Field";
 export { StateNote } from "./StateNote";
 export { RecordCard } from "./RecordCard";
+export { Dropzone } from "./Dropzone";
