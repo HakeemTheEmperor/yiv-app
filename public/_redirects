@@ -1,0 +1,5 @@
+# Cloudflare Pages SPA fallback (decisions/0023, docs/deployment.md): serve the
+# app shell for any path the client router owns, so deep links and refreshes
+# resolve. 200 (rewrite), not a redirect, so the URL is preserved. Real static
+# assets are matched before this catch-all.
+/*  /index.html  200

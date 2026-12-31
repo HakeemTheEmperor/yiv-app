@@ -4,8 +4,10 @@
 // call fetch; TanStack Query hooks (src/api) call these functions.
 //
 // Base URL: empty by default, so requests are same-origin and the Vite dev
-// proxy forwards /api and /auth to the Go server. In prod set VITE_API_BASE_URL
-// to the API origin (e.g. https://api.yiv.app).
+// proxy forwards /api and /auth to the Go server. In prod set VITE_API_URL to
+// the API origin (the Cloudflare Pages build var —
+// https://api-yiv.toluwalase.me, decisions/0023); fetches stay credentialed so
+// the first-party session cookie rides the SPA→API request.
 
 import type {
   Attachment,
@@ -35,7 +37,7 @@ import type {
 
 export * from "./types";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
+const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
 /** An error carrying the API envelope's code and the HTTP status. */
 export class YivError extends Error {
