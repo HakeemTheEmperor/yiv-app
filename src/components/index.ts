@@ -14,3 +14,7 @@ export { SelectionBar } from "./SelectionBar";
 export type { SelectionBarProps } from "./SelectionBar";
 export { Toast } from "./Toast";
 export { ConfirmDialog } from "./ConfirmDialog";
+export { YivWordmark } from "./YivWordmark";
+export type { YivWordmarkProps } from "./YivWordmark";
+export { YivIcon } from "./YivIcon";
+export type { YivIconProps } from "./YivIcon";

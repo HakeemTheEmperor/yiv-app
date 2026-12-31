@@ -18,15 +18,14 @@
 .mastTop {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 16px;
   flex-wrap: wrap;
 }
-.wordmark {
-  font-family: var(--font-text);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  font-size: 14px;
+/* Pull the framed wordmark's padding box flush with the row edge so the mark
+   keeps the same slot the plain text held. */
+.brand {
+  margin: -6px -10px;
 }
 .sections {
   display: flex;

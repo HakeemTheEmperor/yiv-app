@@ -5,6 +5,7 @@ import { useEdition } from "../app/edition";
 import { SelectionProvider } from "../app/selection";
 import { EditionPicker } from "./EditionPicker";
 import { Wrapped } from "./Wrapped";
+import { YivWordmark } from "../components";
 import { applyTheme, initialTheme, type Theme } from "../styles/theme";
 import styles from "./AppShell.module.css";
 
@@ -69,7 +70,7 @@ export default function AppShell() {
           one), the year as the edition with carets, no sidebar. */}
       <header className={styles.masthead}>
         <div className={styles.mastTop}>
-          <span className={styles.wordmark}>YIV</span>
+          <YivWordmark cap={22} className={styles.brand} />
           <nav className={styles.sections} aria-label="Sections">
             {sections.map((s) => (
               <NavLink
@@ -92,7 +93,7 @@ export default function AppShell() {
       {/* Mobile: a slim sticky strip; its compact year appears once the hero
           nameplate has scrolled away. */}
       <div className={styles.strip}>
-        <span className={styles.wordmark}>YIV</span>
+        <YivWordmark cap={18} className={styles.brand} />
         <div className={styles.stripRight}>
           <button
             type="button"

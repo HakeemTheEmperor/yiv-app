@@ -1,0 +1,80 @@
+/* The YIV wordmark — ported from yiv-hq/design/reference/brand-mark.html.
+   Four absolutely-positioned corner spans hug a padding box; arm + stroke
+   scale from --cap. Corners default to --accent (oxblood, light-oxblood on
+   dark), letters to --ink; `reversed` flips both to paper, `mono` to ink. */
+
+.lockup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.wordmark {
+  position: relative;
+  display: inline-block;
+  --cap: 40px;
+  --arm: calc(var(--cap) * 0.16);
+  --stroke: max(1.5px, calc(var(--cap) * 0.028));
+  --corner: var(--accent);
+  --letters: var(--ink);
+  --paper-hi: #f4e9df;
+  padding: calc(var(--cap) * 0.3) calc(var(--cap) * 0.45);
+}
+
+.wordmark b {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variation-settings: "opsz" 144;
+  font-size: var(--cap);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--letters);
+}
+
+.wordmark i {
+  position: absolute;
+  width: var(--arm);
+  height: var(--arm);
+}
+.wordmark i:nth-child(2) {
+  top: 0;
+  left: 0;
+  border-top: var(--stroke) solid var(--corner);
+  border-left: var(--stroke) solid var(--corner);
+}
+.wordmark i:nth-child(3) {
+  top: 0;
+  right: 0;
+  border-top: var(--stroke) solid var(--corner);
+  border-right: var(--stroke) solid var(--corner);
+}
+.wordmark i:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  border-bottom: var(--stroke) solid var(--corner);
+  border-left: var(--stroke) solid var(--corner);
+}
+.wordmark i:nth-child(5) {
+  bottom: 0;
+  right: 0;
+  border-bottom: var(--stroke) solid var(--corner);
+  border-right: var(--stroke) solid var(--corner);
+}
+
+.reversed {
+  --corner: var(--paper-hi);
+  --letters: var(--paper-hi);
+}
+.mono {
+  --corner: var(--ink);
+}
+
+.sublabel {
+  font-family: var(--font-text);
+  font-size: calc(var(--cap) * 0.12);
+  font-weight: 500;
+  letter-spacing: 0.38em;
+  color: var(--ink-muted);
+  padding-left: 0.38em;
+  margin-top: calc(var(--cap) * 0.12);
+}
