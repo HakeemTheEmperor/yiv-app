@@ -179,6 +179,11 @@ function Reveal({
   if (count === 0) return null; // defensive; a reveal always has cover + card
   const scene = scenes[index];
 
+  // The card scene's data, for the Share action — reachable both on the card
+  // and from the end card (the end-state overlay covers the on-card button).
+  const cardScene = scenes.find((s) => s.id === "card");
+  const cardData = cardScene?.id === "card" ? cardScene.data : undefined;
+
   return (
     <div className={styles.reveal}>
       <div className={styles.progress} aria-hidden="true">
@@ -224,6 +229,11 @@ function Reveal({
           <div className={styles.endCard} role="group" aria-label="End of your wrapped">
             <p className={styles.endKicker}>That's your year.</p>
             <div className={styles.endActions}>
+              {cardData && (
+                <Button variant="secondary" onClick={() => void downloadWrappedCard(cardData, year)}>
+                  Share
+                </Button>
+              )}
               <Button variant="secondary" onClick={replay}>
                 Replay
               </Button>
