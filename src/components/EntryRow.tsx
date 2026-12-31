@@ -17,6 +17,10 @@ export interface EntryRowProps {
   note?: { date: string; text: string };
   /** Trailing controls (e.g. edit/move actions in p-204). */
   actions?: ReactNode;
+  /** In select-mode (v1.6): show a checkbox and a selected outline. */
+  selectable?: boolean;
+  selected?: boolean;
+  onSelect?: () => void;
 }
 
 /**
@@ -33,12 +37,24 @@ export function EntryRow({
   slip,
   note,
   actions,
+  selectable = false,
+  selected = false,
+  onSelect,
 }: EntryRowProps) {
   const dropped = status === "dropped";
   return (
-    <article className={styles.entry}>
+    <article className={`${styles.entry} ${selectable && selected ? styles.selected : ""}`}>
       <div className={styles.main}>
         <div className={styles.titleRow}>
+          {selectable && (
+            <input
+              type="checkbox"
+              className={styles.pick}
+              checked={selected}
+              onChange={onSelect}
+              aria-label={`Select ${title}`}
+            />
+          )}
           <span className={styles.markerAlign}>
             <StatusMarker status={status} />
           </span>

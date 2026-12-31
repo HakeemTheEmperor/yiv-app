@@ -1,0 +1,94 @@
+/* The sticky bulk-action bar, pinned to the foot of the viewport while
+   select-mode is on. Paper surface, hairline rule, over the content. */
+.bar {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-family: var(--font-text);
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+.count strong {
+  color: var(--ink);
+}
+.error {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.link {
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.link:hover {
+  color: var(--accent);
+}
+.link:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.select {
+  font-family: var(--font-text);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.delete {
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.delete:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.delete:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

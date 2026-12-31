@@ -10,3 +10,7 @@ export { Field } from "./Field";
 export { StateNote } from "./StateNote";
 export { RecordCard } from "./RecordCard";
 export { Dropzone } from "./Dropzone";
+export { SelectionBar } from "./SelectionBar";
+export type { SelectionBarProps } from "./SelectionBar";
+export { Toast } from "./Toast";
+export { ConfirmDialog } from "./ConfirmDialog";

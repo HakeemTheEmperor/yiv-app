@@ -11,7 +11,9 @@ import {
   yiv,
   type CreateItemInput,
   type CreateRecordInput,
+  type ItemBulkSelection,
   type MoveItemInput,
+  type RecordBulkSelection,
   type RecordFilters,
   type Status,
   type UpdateItemInput,
@@ -137,6 +139,34 @@ export function useDeleteItem() {
   });
 }
 
+// --- v1.6: bulk item operations ---------------------------------------------
+
+export function useBulkDeleteItems() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: (sel: ItemBulkSelection) => yiv.items.bulkDelete(sel),
+    onSuccess: invalidate,
+  });
+}
+
+export function useBulkSetItemStatus() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: ({ ids, status }: { ids: string[]; status: Status }) =>
+      yiv.items.bulkSetStatus(ids, status),
+    onSuccess: invalidate,
+  });
+}
+
+export function useBulkSetItemTheme() {
+  const invalidate = useRoadmapInvalidator();
+  return useMutation({
+    mutationFn: ({ ids, themeId }: { ids: string[]; themeId: number }) =>
+      yiv.items.bulkSetTheme(ids, themeId),
+    onSuccess: invalidate,
+  });
+}
+
 // --- v1: records, attachments, editions -------------------------------------
 
 /** Invalidate every records (journal) query after a write. */
@@ -166,6 +196,25 @@ export function useDeleteRecord() {
   const invalidate = useJournalInvalidator();
   return useMutation({
     mutationFn: (id: string) => yiv.records.remove(id),
+    onSuccess: invalidate,
+  });
+}
+
+// --- v1.6: bulk record operations -------------------------------------------
+
+export function useBulkDeleteRecords() {
+  const invalidate = useJournalInvalidator();
+  return useMutation({
+    mutationFn: (sel: RecordBulkSelection) => yiv.records.bulkDelete(sel),
+    onSuccess: invalidate,
+  });
+}
+
+export function useBulkSetRecordTheme() {
+  const invalidate = useJournalInvalidator();
+  return useMutation({
+    mutationFn: ({ ids, themeId }: { ids: string[]; themeId: number }) =>
+      yiv.records.bulkSetTheme(ids, themeId),
     onSuccess: invalidate,
   });
 }

@@ -71,6 +71,14 @@
   margin: 12px 0 0;
   max-width: 32ch;
 }
+/* Dek + the Select toggle share a row. */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
 
 .legend {
   display: flex;

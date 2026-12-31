@@ -1,0 +1,42 @@
+/* A fixed toast centred at the foot of the viewport — ink surface, legible
+   over any content, above the selection bar. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: min(92vw, 520px);
+  padding: var(--space-3) var(--space-5);
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  font-family: var(--font-text);
+  font-size: 14px;
+}
+
+.message {
+  min-width: 0;
+}
+
+.action {
+  flex: none;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.action:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}

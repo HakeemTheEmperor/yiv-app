@@ -9,16 +9,19 @@
 
 import type {
   Attachment,
+  BulkResult,
   CreateItemInput,
   CreateRecordInput,
   Edition,
   EditionsResponse,
   GitHubConnection,
   Item,
+  ItemBulkSelection,
   JournalRecord,
   Me,
   MoveItemInput,
   Roadmap,
+  RecordBulkSelection,
   RecordFilters,
   Status,
   SyncResult,
@@ -150,6 +153,13 @@ export const yiv = {
     reorder: (quarter: number, orderedIds: string[], year?: number) =>
       request<{ ok: boolean }>("POST", `/api/quarters/${quarter}/reorder`, { orderedIds, year }),
     remove: (id: string) => request<void>("DELETE", `/api/items/${id}`),
+    // Bulk (v1.6): delete is partial-success; status/theme are all-or-nothing.
+    bulkDelete: (sel: ItemBulkSelection) =>
+      request<BulkResult>("POST", "/api/items/bulk-delete", sel),
+    bulkSetStatus: (ids: string[], status: Status) =>
+      request<BulkResult>("POST", "/api/items/bulk-status", { ids, status }),
+    bulkSetTheme: (ids: string[], themeId: number) =>
+      request<BulkResult>("POST", "/api/items/bulk-theme", { ids, themeId }),
   },
 
   records: {
@@ -162,6 +172,11 @@ export const yiv = {
     update: (id: string, input: UpdateRecordInput) =>
       request<JournalRecord>("PATCH", `/api/records/${id}`, input),
     remove: (id: string) => request<void>("DELETE", `/api/records/${id}`),
+    // Bulk (v1.6): delete is partial-success; theme is all-or-nothing.
+    bulkDelete: (sel: RecordBulkSelection) =>
+      request<BulkResult>("POST", "/api/records/bulk-delete", sel),
+    bulkSetTheme: (ids: string[], themeId: number) =>
+      request<BulkResult>("POST", "/api/records/bulk-theme", { ids, themeId }),
   },
 
   attachments: {

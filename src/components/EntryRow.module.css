@@ -6,6 +6,21 @@
   padding: var(--space-5) 0;
   border-bottom: 1px solid var(--rule);
 }
+/* Select-mode: outline the picked entry. */
+.selected {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+  border-radius: var(--radius-sm);
+}
+.pick {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  margin-top: 7px;
+  cursor: pointer;
+}
 .main {
   flex: 999 1 400px;
   min-width: 0;

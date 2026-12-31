@@ -19,6 +19,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Button, EntryRow, SectionHeader } from "../components";
 import { useReorderQuarter } from "../api/hooks";
 import { useEdition } from "../app/edition";
+import type { Selection } from "../app/selection";
 import type { Item, Quarter } from "../sdk";
 import { toEntryProps } from "./entryView";
 import { AddEntryForm } from "./AddEntryForm";
@@ -32,9 +33,12 @@ import ed from "./editor.module.css";
 export function SortableQuarter({
   quarter,
   readOnly = false,
+  selection,
 }: {
   quarter: Quarter;
   readOnly?: boolean;
+  /** When select-mode is active, entries show checkboxes and drag/add are off. */
+  selection?: Selection;
 }) {
   const reorder = useReorderQuarter();
   const { year } = useEdition();
@@ -64,6 +68,30 @@ export function SortableQuarter({
   }
 
   const count = `${quarter.items.length} ${quarter.items.length === 1 ? "entry" : "entries"}`;
+
+  // Select-mode (v1.6) takes precedence over both the editable and read-only
+  // renders: entries show a checkbox, with no drag handle or add form. It works
+  // on a sealed edition too (delete there skips + reports the sealed rows).
+  if (selection?.active) {
+    return (
+      <section className={roadmap.qtr}>
+        <SectionHeader label={quarter.label} months={quarter.months} count={count} />
+        {ordered.length === 0 ? (
+          <p className={roadmap.empty}>Nothing in this quarter.</p>
+        ) : (
+          ordered.map((item) => (
+            <EntryRow
+              key={item.id}
+              {...toEntryProps(item)}
+              selectable
+              selected={selection.isSelected(item.id)}
+              onSelect={() => selection.toggle(item.id)}
+            />
+          ))
+        )}
+      </section>
+    );
+  }
 
   // A sealed edition is read-only: entries render without drag, inline editing,
   // or the add form (the server also rejects writes with 409 sealed).

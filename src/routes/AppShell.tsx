@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { yiv } from "../sdk";
 import { useEdition } from "../app/edition";
+import { SelectionProvider } from "../app/selection";
 import { EditionPicker } from "./EditionPicker";
 import { applyTheme, initialTheme, type Theme } from "../styles/theme";
 import styles from "./AppShell.module.css";
@@ -104,7 +105,9 @@ export default function AppShell() {
           </div>
           <div ref={sentinel} aria-hidden="true" className={styles.sentinel} />
 
-          <Outlet />
+          <SelectionProvider>
+            <Outlet />
+          </SelectionProvider>
         </div>
       </main>
 

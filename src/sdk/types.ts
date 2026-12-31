@@ -198,3 +198,45 @@ export interface SyncResult {
   updated: number;
   skipped: number;
 }
+
+// --- v1.6: bulk operations --------------------------------------------------
+
+/** One row a bulk delete did not touch, and why (currently "sealed"). */
+export interface BulkSkip {
+  id: string;
+  reason: string;
+}
+
+/** The outcome of a bulk op: rows acted on, plus rows skipped (delete only). */
+export interface BulkResult {
+  done: number;
+  skipped: BulkSkip[];
+}
+
+/** "Select all matching" filter for a bulk item delete (any subset). */
+export interface ItemBulkFilter {
+  quarter?: number;
+  themeId?: number;
+  status?: Status;
+}
+
+/** A bulk item selection: ids XOR filter, scoped to the viewed year. */
+export interface ItemBulkSelection {
+  ids?: string[];
+  filter?: ItemBulkFilter;
+  year?: number;
+}
+
+/** "Select all matching" filter for a bulk record delete (any subset). */
+export interface RecordBulkFilter {
+  kind?: RecordKind;
+  themeId?: number;
+  source?: RecordSource;
+}
+
+/** A bulk record selection: ids XOR filter, scoped to the viewed year. */
+export interface RecordBulkSelection {
+  ids?: string[];
+  filter?: RecordBulkFilter;
+  year?: number;
+}

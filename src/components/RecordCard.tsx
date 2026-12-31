@@ -29,9 +29,16 @@ function formatDay(iso: string): string {
 export function RecordCard({
   record,
   onEdit,
+  selectable = false,
+  selected = false,
+  onSelect,
 }: {
   record: JournalRecord;
   onEdit?: () => void;
+  /** In select-mode: show a checkbox and a selected outline. */
+  selectable?: boolean;
+  selected?: boolean;
+  onSelect?: () => void;
 }) {
   const [zoom, setZoom] = useState<string | null>(null);
 
@@ -41,8 +48,17 @@ export function RecordCard({
       : formatDay(record.occurredOn);
 
   return (
-    <article className={styles.card}>
+    <article className={`${styles.card} ${selectable && selected ? styles.selected : ""}`}>
       <div className={styles.eyebrow}>
+        {selectable && (
+          <input
+            type="checkbox"
+            className={styles.pick}
+            checked={selected}
+            onChange={onSelect}
+            aria-label={`Select ${record.title}`}
+          />
+        )}
         <span className={styles.kind}>{kindWords[record.kind]}</span>
         <span className={styles.date}>{dates}</span>
         {record.theme && <Tag>{record.theme.name}</Tag>}

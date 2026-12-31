@@ -2,6 +2,21 @@
   padding: var(--space-5) 0;
   border-bottom: 1px solid var(--rule);
 }
+/* Select-mode: a quiet outline + inset so the whole entry reads as picked. */
+.selected {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+  border-radius: var(--radius-sm);
+}
+.pick {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  align-self: center;
+}
 
 .eyebrow {
   display: flex;
