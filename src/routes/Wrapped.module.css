@@ -441,6 +441,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Share action — above the tap zones so it stays clickable, on the card only. */
+.shareBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-5);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
 /* --- end card ------------------------------------------------------------- */
 .endCard {
   position: absolute;

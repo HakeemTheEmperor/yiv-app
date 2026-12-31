@@ -17,6 +17,7 @@ import type {
   WrappedThemeShare,
 } from "../sdk";
 import { useCountUp } from "./useCountUp";
+import { downloadWrappedCard } from "./shareCard";
 import styles from "./Wrapped.module.css";
 
 /** How long each scene dwells before auto-advancing (disabled under reduced
@@ -208,6 +209,16 @@ function Reveal({
         {/* Tap zones: left edge goes back, the rest advances. */}
         <button type="button" className={styles.tapPrev} onClick={prev} aria-label="Previous" />
         <button type="button" className={styles.tapNext} onClick={next} aria-label="Next" />
+
+        {/* Share sits above the tap zones so it stays clickable, only on the
+            card. Client-side PNG export — no upload, no public URL (p-904). */}
+        {scene.id === "card" && (
+          <div className={styles.shareBar}>
+            <Button variant="secondary" onClick={() => void downloadWrappedCard(scene.data, year)}>
+              Share
+            </Button>
+          </div>
+        )}
 
         {ended && (
           <div className={styles.endCard} role="group" aria-label="End of your wrapped">
