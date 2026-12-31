@@ -28,7 +28,13 @@ import ed from "./editor.module.css";
 // A quarter section with its entries drag-reorderable (dnd-kit) and an inline
 // add form. Reorder is optimistic: the new order shows at once and persists via
 // POST /api/quarters/{q}/reorder; the roadmap refetches on success.
-export function SortableQuarter({ quarter }: { quarter: Quarter }) {
+export function SortableQuarter({
+  quarter,
+  readOnly = false,
+}: {
+  quarter: Quarter;
+  readOnly?: boolean;
+}) {
   const reorder = useReorderQuarter();
   const [adding, setAdding] = useState(false);
   const [order, setOrder] = useState<string[]>(() => quarter.items.map((i) => i.id));
@@ -56,6 +62,21 @@ export function SortableQuarter({ quarter }: { quarter: Quarter }) {
   }
 
   const count = `${quarter.items.length} ${quarter.items.length === 1 ? "entry" : "entries"}`;
+
+  // A sealed edition is read-only: entries render without drag, inline editing,
+  // or the add form (the server also rejects writes with 409 sealed).
+  if (readOnly) {
+    return (
+      <section className={roadmap.qtr}>
+        <SectionHeader label={quarter.label} months={quarter.months} count={count} />
+        {ordered.length === 0 ? (
+          <p className={roadmap.empty}>Nothing was planned for this quarter.</p>
+        ) : (
+          ordered.map((item) => <EntryRow key={item.id} {...toEntryProps(item)} />)
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className={roadmap.qtr}>

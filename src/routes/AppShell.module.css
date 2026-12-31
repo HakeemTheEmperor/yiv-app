@@ -1,0 +1,226 @@
+/* The two-surface shell: masthead (desktop) vs. sticky strip + nameplate hero
+   + paper bottom bar (mobile). Desktop-first, like the roadmap spread; the
+   640px block swaps in the mobile chrome. */
+
+.shell {
+  min-height: 100vh;
+  background: var(--surface-page);
+  color: var(--ink);
+  font-family: var(--font-text);
+}
+
+/* --- Desktop masthead ----------------------------------------------------- */
+.masthead {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--page-pad) 0;
+}
+.mastTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.wordmark {
+  font-family: var(--font-text);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  font-size: 14px;
+}
+.sections {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+}
+.section {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+.section:hover {
+  color: var(--ink);
+}
+.sectionActive {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.utility {
+  display: flex;
+  gap: 14px;
+}
+.link {
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.link:hover {
+  color: var(--accent);
+}
+
+/* --- Year / edition switcher (shared by masthead and hero) ---------------- */
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.caret {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.caret:hover:not(:disabled) {
+  color: var(--accent);
+}
+.caret:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.year {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 360;
+  font-size: clamp(64px, 9vw, 112px);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.year:hover {
+  color: var(--accent);
+}
+.chip {
+  font-family: var(--font-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: var(--radius-sm);
+  margin-top: 8px;
+  color: var(--ink-secondary);
+  background: var(--surface-sunken);
+}
+.chip_live {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.chip_grace {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.chip_sealed {
+  color: var(--ink-secondary);
+  background: var(--surface-sunken);
+}
+
+/* --- Page body ------------------------------------------------------------ */
+.page {
+  padding: var(--space-5) var(--page-pad) var(--space-8);
+}
+.measure {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+.sentinel {
+  height: 1px;
+}
+
+/* --- Mobile chrome (hidden on desktop) ------------------------------------ */
+.strip,
+.hero,
+.bottomBar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .masthead {
+    display: none;
+  }
+
+  .strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 48px;
+    padding: 0 var(--page-pad);
+    background: var(--surface-page);
+    border-bottom: 1px solid var(--rule);
+  }
+  .stripYear {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--ink);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .stripYearShown {
+    opacity: 1;
+  }
+
+  .hero {
+    display: block;
+    padding-top: var(--space-4);
+  }
+  .switcher {
+    margin-top: 0;
+  }
+
+  .page {
+    padding-bottom: 88px; /* clear the fixed bottom bar */
+  }
+
+  .bottomBar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    background: var(--surface-page);
+    border-top: 1px solid var(--rule);
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 16px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    border-top: 2px solid transparent;
+  }
+  .tabActive {
+    color: var(--ink);
+    border-top-color: var(--accent); /* the 2px oxblood correction mark */
+  }
+}
