@@ -12,7 +12,19 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Fallback before the theme script runs; the data-theme rules below pin it. */
   color-scheme: light dark;
+}
+
+/* Tie native controls (select popups, date pickers, scrollbars) to the app
+   theme rather than the OS — otherwise a light page shows a dark, unreadable
+   dropdown when the OS is in dark mode. data-theme is set on <html> pre-paint. */
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {

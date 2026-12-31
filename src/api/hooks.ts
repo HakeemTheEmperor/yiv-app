@@ -66,7 +66,8 @@ function useRoadmapInvalidator() {
 export function useCreateItem() {
   const invalidate = useRoadmapInvalidator();
   return useMutation({
-    mutationFn: (input: CreateItemInput) => yiv.items.create(input),
+    mutationFn: ({ input, year }: { input: CreateItemInput; year?: number }) =>
+      yiv.items.create(input, year),
     onSuccess: invalidate,
   });
 }
@@ -112,8 +113,15 @@ export function useAddNote() {
 export function useReorderQuarter() {
   const invalidate = useRoadmapInvalidator();
   return useMutation({
-    mutationFn: ({ quarter, orderedIds }: { quarter: number; orderedIds: string[] }) =>
-      yiv.items.reorder(quarter, orderedIds),
+    mutationFn: ({
+      quarter,
+      orderedIds,
+      year,
+    }: {
+      quarter: number;
+      orderedIds: string[];
+      year?: number;
+    }) => yiv.items.reorder(quarter, orderedIds, year),
     // Resync on settle (success or failure) so a rejected optimistic reorder
     // snaps back to the server's order.
     onSettled: invalidate,

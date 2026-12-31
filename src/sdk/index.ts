@@ -133,7 +133,8 @@ export const yiv = {
   },
 
   items: {
-    create: (input: CreateItemInput) => request<Item>("POST", "/api/items", input),
+    create: (input: CreateItemInput, year?: number) =>
+      request<Item>("POST", "/api/items", year !== undefined ? { ...input, year } : input),
     update: (id: string, input: UpdateItemInput) =>
       request<Item>("PATCH", `/api/items/${id}`, input),
     move: (id: string, input: MoveItemInput) =>
@@ -144,8 +145,8 @@ export const yiv = {
       request<Update>("POST", `/api/items/${id}/notes`, { body }),
     updates: (id: string) =>
       request<{ updates: Update[] }>("GET", `/api/items/${id}/updates`).then((r) => r.updates),
-    reorder: (quarter: number, orderedIds: string[]) =>
-      request<{ ok: boolean }>("POST", `/api/quarters/${quarter}/reorder`, { orderedIds }),
+    reorder: (quarter: number, orderedIds: string[], year?: number) =>
+      request<{ ok: boolean }>("POST", `/api/quarters/${quarter}/reorder`, { orderedIds, year }),
     remove: (id: string) => request<void>("DELETE", `/api/items/${id}`),
   },
 

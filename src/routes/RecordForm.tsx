@@ -195,7 +195,7 @@ export function RecordForm({ record, onClose }: { record?: JournalRecord; onClos
             </div>
           </div>
 
-          <div className={`${ed.field} ${ed["field--grow"]}`}>
+          <div className={ed.field}>
             <label className={ed.label} htmlFor="rec-title">
               Title
             </label>
@@ -209,7 +209,7 @@ export function RecordForm({ record, onClose }: { record?: JournalRecord; onClos
             />
           </div>
 
-          <div className={`${ed.field} ${ed["field--grow"]}`}>
+          <div className={ed.field}>
             <label className={ed.label} htmlFor="rec-desc">
               Description <span className={styles.optional}>· optional</span>
             </label>
@@ -276,7 +276,7 @@ export function RecordForm({ record, onClose }: { record?: JournalRecord; onClos
           </div>
 
           {/* Fulfils picker — links the record to a roadmap item (create-only). */}
-          <div className={`${ed.field} ${ed["field--grow"]}`}>
+          <div className={ed.field}>
             <label className={ed.label} htmlFor="rec-fulfils">
               Fulfils a roadmap entry <span className={styles.optional}>· optional</span>
             </label>
@@ -332,7 +332,7 @@ export function RecordForm({ record, onClose }: { record?: JournalRecord; onClos
           <div className={styles.images}>
             <span className={styles.imagesHead}>
               Images
-              {mode === "edit" && !record && " · record saved — add images below"}
+              {mode === "edit" && !record && " · saved — add images below, or press Done to finish"}
             </span>
             <Dropzone recordId={current.id} attachments={current.attachments} />
           </div>

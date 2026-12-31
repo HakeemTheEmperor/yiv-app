@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "../components";
 import { useCreateItem, useThemes } from "../api/hooks";
+import { useEdition } from "../app/edition";
 import styles from "./editor.module.css";
 
 // Inline form to add an entry to a given quarter. Theme is required (from
@@ -8,6 +9,7 @@ import styles from "./editor.module.css";
 export function AddEntryForm({ quarter, onClose }: { quarter: number; onClose: () => void }) {
   const themes = useThemes();
   const create = useCreateItem();
+  const { year } = useEdition();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -21,11 +23,14 @@ export function AddEntryForm({ quarter, onClose }: { quarter: number; onClose: (
     if (!canSubmit) return;
     create.mutate(
       {
-        title: title.trim(),
-        description: description.trim(),
-        themeId: Number(themeId),
-        targetQuarter: quarter,
-        targetDate: targetDate || undefined,
+        input: {
+          title: title.trim(),
+          description: description.trim(),
+          themeId: Number(themeId),
+          targetQuarter: quarter,
+          targetDate: targetDate || undefined,
+        },
+        year,
       },
       { onSuccess: onClose },
     );

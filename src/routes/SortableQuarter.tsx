@@ -18,6 +18,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Button, EntryRow, SectionHeader } from "../components";
 import { useReorderQuarter } from "../api/hooks";
+import { useEdition } from "../app/edition";
 import type { Item, Quarter } from "../sdk";
 import { toEntryProps } from "./entryView";
 import { AddEntryForm } from "./AddEntryForm";
@@ -36,6 +37,7 @@ export function SortableQuarter({
   readOnly?: boolean;
 }) {
   const reorder = useReorderQuarter();
+  const { year } = useEdition();
   const [adding, setAdding] = useState(false);
   const [order, setOrder] = useState<string[]>(() => quarter.items.map((i) => i.id));
 
@@ -58,7 +60,7 @@ export function SortableQuarter({
     if (!over || active.id === over.id) return;
     const next = arrayMove(order, order.indexOf(String(active.id)), order.indexOf(String(over.id)));
     setOrder(next);
-    reorder.mutate({ quarter: quarter.n, orderedIds: next });
+    reorder.mutate({ quarter: quarter.n, orderedIds: next, year });
   }
 
   const count = `${quarter.items.length} ${quarter.items.length === 1 ? "entry" : "entries"}`;
