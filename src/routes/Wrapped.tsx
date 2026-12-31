@@ -8,10 +8,15 @@
 // and motion engine land in p-903, so the scene bodies here are intentionally
 // plain placeholders that consume the typed data.
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useWrapped } from "../api/hooks";
 import { Button, StateNote } from "../components";
-import type { WrappedContentState, WrappedScene } from "../sdk";
+import type {
+  WrappedContentState,
+  WrappedScene,
+  WrappedThemeShare,
+} from "../sdk";
+import { useCountUp } from "./useCountUp";
 import styles from "./Wrapped.module.css";
 
 /** How long each scene dwells before auto-advancing (disabled under reduced
@@ -100,6 +105,7 @@ export function Wrapped({ year, onClose }: { year: number; onClose: () => void }
       {data && (data.contentState === "quieter" || data.contentState === "full") && (
         <Reveal
           scenes={(data.scenes ?? []).filter((s) => s.visible)}
+          year={year}
           contentState={data.contentState}
           reduced={reduced}
           onClose={onClose}
@@ -113,11 +119,13 @@ export function Wrapped({ year, onClose }: { year: number; onClose: () => void }
 
 function Reveal({
   scenes,
+  year,
   contentState,
   reduced,
   onClose,
 }: {
   scenes: WrappedScene[];
+  year: number;
   contentState: WrappedContentState;
   reduced: boolean;
   onClose: () => void;
@@ -190,7 +198,12 @@ function Reveal({
       </div>
 
       <div className={styles.stage}>
-        <SceneView scene={scene} contentState={contentState} />
+        {/* Keyed by index so each scene remounts on entry — that mount is the
+            active-scene signal the motion engine (count-ups) keys off, and it
+            replays the entrance transition. */}
+        <div key={index} className={styles.sceneEnter}>
+          <SceneView scene={scene} year={year} contentState={contentState} reduced={reduced} />
+        </div>
 
         {/* Tap zones: left edge goes back, the rest advances. */}
         <button type="button" className={styles.tapPrev} onClick={prev} aria-label="Previous" />
@@ -214,9 +227,25 @@ function Reveal({
   );
 }
 
-// --- placeholder scene bodies (visuals land in p-903) -----------------------
+// --- scenes + motion (p-903) ------------------------------------------------
+// One component per scene, each reading its typed server `data`. Count-ups run
+// via useCountUp (on mount = on becoming active); bar/chip/sparkline reveals are
+// CSS animations that play on the fresh mount; reduced motion lands on
+// end-states (snapped counts, no wipes — see the media query in the CSS).
 
-function SceneView({ scene, contentState }: { scene: WrappedScene; contentState: WrappedContentState }) {
+const MONTH_ABBR = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
+function SceneView({
+  scene,
+  year,
+  contentState,
+  reduced,
+}: {
+  scene: WrappedScene;
+  year: number;
+  contentState: WrappedContentState;
+  reduced: boolean;
+}) {
   switch (scene.id) {
     case "cover": {
       const sub = contentState === "quieter" ? "a quieter year" : scene.data.label;
@@ -224,68 +253,93 @@ function SceneView({ scene, contentState }: { scene: WrappedScene; contentState:
         <Scene kicker="YIV wrapped">
           <h1 className={styles.coverYear}>{scene.data.year}</h1>
           {sub && <p className={styles.coverSub}>{sub}</p>}
+          <p className={styles.hint}>Tap to begin</p>
         </Scene>
       );
     }
     case "headline":
       return (
-        <Scene kicker="The year in work">
-          <p className={styles.bigNum}>{scene.data.moments}</p>
+        <Scene kicker="The year in work" panel="dark">
+          <CountNum value={scene.data.moments} reduced={reduced} />
           <p className={styles.caption}>moments of work</p>
         </Scene>
       );
     case "themes":
       return (
         <Scene kicker="Where it went">
-          <ul className={styles.list}>
-            {scene.data.top.map((t) => (
-              <li key={t.slug} className={styles.listRow}>
-                <span>{t.name}</span>
-                <span className={styles.accent}>{t.pct}%</span>
-              </li>
+          <p className={styles.lead}>Mostly {scene.data.top[0]?.name ?? "—"}</p>
+          <div className={styles.bars}>
+            {scene.data.top.map((t, i) => (
+              <ThemeBar key={t.slug} share={t} top={i === 0} delayMs={i * 120} reduced={reduced} />
             ))}
-          </ul>
+          </div>
         </Scene>
       );
-    case "plan":
+    case "plan": {
+      const d = scene.data;
+      const honest = d.slipped === 0 && d.pulledIn === 0 && d.dropped === 0;
       return (
-        <Scene kicker="Plan vs reality">
-          <p className={styles.bigNum}>
-            {scene.data.done}
-            <span className={styles.ofNum}>/{scene.data.planned}</span>
+        <Scene kicker="Plan vs reality · the record">
+          <p className={styles.lead}>
+            You planned {d.planned}. You did {d.done}.
           </p>
-          <p className={styles.caption}>planned, done</p>
-          <p className={styles.detail}>
-            {scene.data.slipped} slipped · {scene.data.pulledIn} pulled in · net drift{" "}
-            {scene.data.netDrift}
-            {scene.data.dropped > 0 ? ` · ${scene.data.dropped} dropped` : ""}
-          </p>
+          <CompletionBar completion={d.completion} reduced={reduced} />
+          <ul className={styles.slips}>
+            {d.slipped > 0 && (
+              <li>
+                <span className={styles.correction}>{d.slipped}</span> slipped
+              </li>
+            )}
+            {d.pulledIn > 0 && (
+              <li>
+                <span className={styles.accent}>{d.pulledIn}</span> pulled in
+              </li>
+            )}
+            {d.netDrift !== 0 && (
+              <li>
+                net drift {d.netDrift > 0 ? `+${d.netDrift}` : d.netDrift}{" "}
+                {Math.abs(d.netDrift) === 1 ? "quarter" : "quarters"}
+              </li>
+            )}
+            {d.dropped > 0 && (
+              <li>
+                {d.dropped} dropped
+              </li>
+            )}
+          </ul>
+          <p className={styles.hint}>{honest ? "Kept it honest." : "The corrections, in the open."}</p>
         </Scene>
       );
+    }
     case "oss":
       return (
-        <Scene kicker="Open-source trail">
-          <p className={styles.bigNum}>{scene.data.prs}</p>
+        <Scene kicker="Open-source trail" panel="accent">
+          <CountNum value={scene.data.prs} reduced={reduced} />
           <p className={styles.caption}>pull requests merged</p>
-          <p className={styles.detail}>
-            across {scene.data.repos} repos{scene.data.topRepo ? ` · most in ${scene.data.topRepo}` : ""}
+          <p className={styles.detailOnAccent}>
+            across {scene.data.repos} {scene.data.repos === 1 ? "repo" : "repos"}
+            {scene.data.topRepo ? ` · most in ${scene.data.topRepo}` : ""}
           </p>
         </Scene>
       );
     case "built":
       return (
         <Scene kicker="What you built">
-          <p className={styles.bigNum}>{scene.data.projects}</p>
-          <p className={styles.caption}>projects built</p>
+          <CountNum value={scene.data.projects} reduced={reduced} />
+          <p className={styles.caption}>{scene.data.projects === 1 ? "project built" : "projects built"}</p>
           {scene.data.roles > 0 && (
             <p className={styles.detail}>
-              {scene.data.roles} {scene.data.roles === 1 ? "role" : "roles"}
+              and {scene.data.roles} {scene.data.roles === 1 ? "role" : "roles"}
             </p>
           )}
           {scene.data.chips.length > 0 && (
             <div className={styles.chips}>
-              {scene.data.chips.map((c) => (
-                <span key={c} className={styles.chip}>
+              {scene.data.chips.map((c, i) => (
+                <span
+                  key={c}
+                  className={styles.chip}
+                  style={reduced ? undefined : { animationDelay: `${200 + i * 90}ms` }}
+                >
                   {c}
                 </span>
               ))}
@@ -293,57 +347,132 @@ function SceneView({ scene, contentState }: { scene: WrappedScene; contentState:
           )}
         </Scene>
       );
-    case "rhythm":
+    case "rhythm": {
+      const peak = Math.max(1, ...scene.data.months);
+      const loudestIdx = scene.data.months.indexOf(peak);
       return (
-        <Scene kicker="Your rhythm">
-          <div className={styles.histogram} aria-hidden="true">
-            {scene.data.months.map((n, i) => {
-              const peak = Math.max(1, ...scene.data.months);
-              return (
+        <Scene kicker="Your rhythm" panel="dark">
+          <div className={styles.histogram} role="img" aria-label={`Records by month; busiest in Q${scene.data.quarter}`}>
+            {scene.data.months.map((n, i) => (
+              <span key={i} className={styles.barCol}>
                 <span
-                  key={i}
-                  className={styles.bar}
-                  style={{ height: `${Math.round((n / peak) * 100)}%` }}
+                  className={`${styles.barGrow} ${i === loudestIdx && n > 0 ? styles.barLoud : ""}`}
+                  style={
+                    reduced
+                      ? { height: `${Math.round((n / peak) * 100)}%` }
+                      : { "--h": `${Math.round((n / peak) * 100)}%`, animationDelay: `${i * 55}ms` } as CSSProperties
+                  }
                 />
-              );
-            })}
+                <span className={styles.barLabel}>{MONTH_ABBR[i]}</span>
+              </span>
+            ))}
           </div>
           <p className={styles.caption}>
-            loudest in {scene.data.loudest || "—"}, busiest in Q{scene.data.quarter}
+            {scene.data.loudest ? `Loudest in ${scene.data.loudest}` : "A steady year"} · busiest in Q
+            {scene.data.quarter}
           </p>
         </Scene>
       );
-    case "card":
+    }
+    case "card": {
+      const d = scene.data;
+      const cells = [
+        { label: "Items done", value: d.done },
+        { label: "PRs merged", value: d.prs },
+        { label: "Projects", value: d.projects },
+        { label: "Moments", value: d.moments },
+      ].filter((c) => c.value > 0);
       return (
         <Scene kicker="The card">
           <dl className={styles.cardGrid}>
-            <Stat label="Items done" value={scene.data.done} />
-            <Stat label="PRs merged" value={scene.data.prs} />
-            <Stat label="Projects" value={scene.data.projects} />
-            <Stat label="Moments" value={scene.data.moments} />
+            {cells.map((c) => (
+              <div key={c.label} className={styles.stat}>
+                <dt className={styles.statLabel}>{c.label}</dt>
+                <dd className={styles.statValue}>
+                  <CountUpText value={c.value} reduced={reduced} />
+                </dd>
+              </div>
+            ))}
           </dl>
-          {scene.data.topTheme && <p className={styles.detail}>Mostly {scene.data.topTheme}</p>}
+          {d.topTheme && <p className={styles.detail}>Mostly {d.topTheme}</p>}
+          <p className={styles.hint}>See you in {year + 1}</p>
         </Scene>
       );
+    }
     default:
       return null;
   }
 }
 
-function Scene({ kicker, children }: { kicker: string; children: ReactNode }) {
+function Scene({ kicker, panel, children }: { kicker: string; panel?: "dark" | "accent"; children: ReactNode }) {
+  const panelClass = panel === "dark" ? styles.panelDark : panel === "accent" ? styles.panelAccent : "";
   return (
-    <div className={styles.scene}>
+    <div className={`${styles.scene} ${panelClass}`}>
       <p className={styles.kicker}>{kicker}</p>
       {children}
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+/** A big display numeral that counts up from zero. */
+function CountNum({ value, reduced }: { value: number; reduced: boolean }) {
+  const n = useCountUp(value, { reduced });
+  return <p className={styles.bigNum}>{n}</p>;
+}
+
+/** Inline count-up text (for the share-card stat cells). */
+function CountUpText({ value, reduced }: { value: number; reduced: boolean }) {
+  const n = useCountUp(value, { reduced, durationMs: 700 });
+  return <>{n}</>;
+}
+
+/** One theme row: a bar wiping to its share, with a count-up percent. */
+function ThemeBar({
+  share,
+  top,
+  delayMs,
+  reduced,
+}: {
+  share: WrappedThemeShare;
+  top: boolean;
+  delayMs: number;
+  reduced: boolean;
+}) {
+  const pct = useCountUp(share.pct, { reduced, durationMs: 700, delayMs });
   return (
-    <div className={styles.stat}>
-      <dt className={styles.statLabel}>{label}</dt>
-      <dd className={styles.statValue}>{value}</dd>
+    <div className={styles.barRow}>
+      <span className={styles.barName}>{share.name}</span>
+      <span className={styles.barTrack}>
+        <span
+          className={`${styles.barFill} ${top ? styles.barFillTop : ""}`}
+          style={
+            reduced
+              ? { width: `${share.pct}%` }
+              : { "--w": `${share.pct}%`, animationDelay: `${delayMs}ms` } as CSSProperties
+          }
+        />
+      </span>
+      <span className={`${styles.barPct} ${top ? styles.accent : ""}`}>{pct}%</span>
+    </div>
+  );
+}
+
+/** The plan completion bar, wiping to `completion` (0–1), with a percent. */
+function CompletionBar({ completion, reduced }: { completion: number; reduced: boolean }) {
+  const pct = useCountUp(Math.round(completion * 100), { reduced, durationMs: 800, delayMs: 150 });
+  return (
+    <div className={styles.completion}>
+      <span className={styles.completionTrack}>
+        <span
+          className={styles.completionFill}
+          style={
+            reduced
+              ? { width: `${Math.round(completion * 100)}%` }
+              : { "--w": `${Math.round(completion * 100)}%` } as CSSProperties
+          }
+        />
+      </span>
+      <span className={styles.completionPct}>{pct}% done</span>
     </div>
   );
 }

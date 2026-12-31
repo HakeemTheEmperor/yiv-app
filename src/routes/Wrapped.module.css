@@ -1,6 +1,8 @@
 /* The wrapped reveal overlay (v2). Full-screen, phone-first proportions even on
    desktop (a centred portrait stage). Editorial: paper/ink/oxblood, Fraunces for
-   the big numerals. Scene visuals are placeholders here — p-903 restyles them. */
+   the big numerals. Scenes are full-bleed panels; motion (count-ups in JS, bar/
+   chip wipes in CSS) plays on each scene's fresh mount and lands on end-states
+   under prefers-reduced-motion. */
 
 .overlay {
   position: fixed;
@@ -30,7 +32,6 @@
   color: var(--accent);
 }
 
-/* Loading / error / fallback states sit centred. */
 .center {
   flex: 1;
   display: flex;
@@ -48,6 +49,7 @@
   width: 100%;
   margin: 0 auto;
   padding: 0 var(--space-4);
+  min-height: 0;
 }
 
 .progress {
@@ -76,7 +78,6 @@
 }
 .segFill.active {
   width: 100%;
-  transform-origin: left;
   animation: segGrow linear forwards;
 }
 @keyframes segGrow {
@@ -91,14 +92,30 @@
 .stage {
   position: relative;
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+  margin: var(--space-4) 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
-/* Tap zones overlay the stage: left third goes back, the rest advances. They
-   sit under the end card and above the (non-interactive) scene body. */
+/* The keyed wrapper that remounts per scene — the entrance transition. */
+.sceneEnter {
+  position: absolute;
+  inset: 0;
+  animation: sceneIn 420ms ease both;
+}
+@keyframes sceneIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tap zones overlay the stage: left third goes back, the rest advances. Above
+   the scene body, below the end card. */
 .tapPrev,
 .tapNext {
   position: absolute;
@@ -118,12 +135,28 @@
   width: 70%;
 }
 
-/* --- scene bodies (placeholder; p-903) ------------------------------------ */
+/* --- a scene (full-bleed panel) ------------------------------------------- */
 .scene {
-  position: relative;
-  z-index: 0;
-  padding: var(--space-6) 0;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-5);
+  background: var(--surface-page);
 }
+.panelDark {
+  background: var(--ink);
+  color: var(--surface-page);
+}
+.panelAccent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .kicker {
   font-size: 12px;
   font-weight: 600;
@@ -132,6 +165,12 @@
   color: var(--ink-muted);
   margin: 0 0 var(--space-4);
 }
+.panelDark .kicker,
+.panelAccent .kicker {
+  color: inherit;
+  opacity: 0.68;
+}
+
 .coverYear {
   font-family: var(--font-display);
   font-weight: 360;
@@ -147,60 +186,174 @@
   color: var(--ink-secondary);
   margin: var(--space-2) 0 0;
 }
+
 .bigNum {
   font-family: var(--font-display);
   font-weight: 360;
-  font-size: clamp(72px, 20vw, 120px);
+  font-size: clamp(72px, 20vw, 128px);
   line-height: 0.9;
   letter-spacing: -0.02em;
   color: var(--accent);
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
-.ofNum {
-  color: var(--ink-muted);
-  font-size: 0.5em;
+.panelDark .bigNum {
+  color: var(--surface-page);
 }
+.panelAccent .bigNum {
+  color: var(--on-accent);
+}
+
 .caption {
   font-family: var(--font-display);
   font-size: 22px;
-  color: var(--ink);
   margin: var(--space-2) 0 0;
+}
+.lead {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 360;
+  font-size: clamp(22px, 5.5vw, 30px);
+  line-height: 1.2;
+  max-width: 18ch;
+  margin: 0;
 }
 .detail {
   font-size: 14px;
   color: var(--ink-secondary);
   margin: var(--space-3) 0 0;
 }
+.detailOnAccent {
+  font-size: 14px;
+  margin: var(--space-3) 0 0;
+  opacity: 0.85;
+}
+.hint {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: var(--space-6) 0 0;
+}
+.panelDark .hint,
+.panelAccent .hint {
+  color: inherit;
+  opacity: 0.6;
+}
 .accent {
   color: var(--accent);
-  font-variant-numeric: tabular-nums;
 }
 
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* --- themes bars ---------------------------------------------------------- */
+.bars {
+  width: min(320px, 82vw);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  min-width: 240px;
+  margin-top: var(--space-5);
 }
-.listRow {
+.barRow {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  font-family: var(--font-display);
-  font-size: 22px;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
+}
+.barName {
+  width: 38%;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.barTrack {
+  flex: 1;
+  height: 10px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.barFill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ink-muted);
+  border-radius: var(--radius-pill);
+  animation: barGrow 700ms ease forwards;
+}
+.barFillTop {
+  background: var(--accent);
+}
+.barPct {
+  width: 3.4em;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes barGrow {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--w);
+  }
 }
 
+/* --- plan (signature) ----------------------------------------------------- */
+.completion {
+  width: min(320px, 82vw);
+  margin-top: var(--space-5);
+}
+.completionTrack {
+  display: block;
+  height: 14px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.completionFill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  animation: barGrow 800ms ease 0.15s forwards;
+}
+.completionPct {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.slips {
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: center;
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+.slips li {
+  white-space: nowrap;
+}
+/* The correction mark: a struck oxblood numeral (the signature motif). */
+.correction {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: line-through;
+  text-decoration-color: var(--accent);
+}
+
+/* --- built chips ---------------------------------------------------------- */
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
+  max-width: 320px;
 }
 .chip {
   font-size: 12px;
@@ -208,24 +361,63 @@
   color: var(--ink-secondary);
   background: var(--surface-sunken);
   border-radius: var(--radius-pill);
-  padding: 4px 10px;
+  padding: 5px 11px;
+  animation: chipPop 320ms ease both;
+}
+@keyframes chipPop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
+/* --- rhythm sparkline ----------------------------------------------------- */
 .histogram {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
-  height: 140px;
-  width: 240px;
-  margin: 0 auto;
+  gap: 3px;
+  height: 160px;
+  width: min(320px, 84vw);
+  margin: var(--space-4) auto 0;
 }
-.bar {
+.barCol {
   flex: 1;
-  min-height: 2px;
-  background: var(--accent-soft);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.barGrow {
+  width: 100%;
+  height: 0;
+  background: color-mix(in srgb, currentColor 32%, transparent);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  animation: barRise 600ms ease forwards;
+}
+.barLoud {
+  background: var(--accent);
+}
+.barLabel {
+  font-size: 9px;
+  opacity: 0.6;
+  line-height: 1;
+}
+@keyframes barRise {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--h);
+  }
 }
 
+/* --- share card ----------------------------------------------------------- */
 .cardGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -246,6 +438,7 @@
   font-size: 44px;
   line-height: 1;
   margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- end card ------------------------------------------------------------- */
@@ -290,11 +483,18 @@
   margin-top: var(--space-5);
 }
 
-/* Reduced motion: no animated progress fill (the active segment is shown full
-   by the component's class choice; this also stops any inherited transition). */
+/* Reduced motion: no entrance, wipes, or pops — scenes land on end-states
+   (count-ups are snapped in JS; the inline width/height end-values stay). */
 @media (prefers-reduced-motion: reduce) {
+  .sceneEnter,
+  .segFill.active,
+  .barFill,
+  .completionFill,
+  .barGrow,
+  .chip {
+    animation: none !important;
+  }
   .segFill.active {
-    animation: none;
     width: 100%;
   }
 }
