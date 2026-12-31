@@ -60,12 +60,38 @@ export async function downloadWrappedCard(data: ShareCardData, year: number): Pr
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
 
-  // Kicker.
-  ctx.fillStyle = inkMuted;
-  ctx.font = `600 13px ${text}`;
-  setLS(2.5);
-  ctx.fillText("YIV WRAPPED", P, P + 12);
+  // Brand lockup: the framed "YIV" wordmark (Fraunces + four oxblood crop
+  // corners) — the same mark as on screen, hand-painted so the shared PNG
+  // carries it (decisions/0022). Geometry mirrors design/reference/brand-mark.
+  const cap = 30;
+  ctx.font = `500 ${cap}px ${display}`;
+  setLS(cap * 0.02);
+  const m = ctx.measureText("YIV");
+  const capH = m.actualBoundingBoxAscent || cap * 0.7;
+  const padX = cap * 0.45;
+  const padY = cap * 0.3;
+  const boxW = m.width + padX * 2;
+  const boxH = capH + padY * 2;
+  // The letters.
+  ctx.fillStyle = ink;
+  ctx.fillText("YIV", P + padX, P + padY + capH);
   setLS(0);
+  // The four crop corners, oxblood, 2px, arm ≈ .16× cap.
+  const arm = cap * 0.16;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.lineCap = "butt";
+  const corner = (cx: number, cy: number, dx: number, dy: number) => {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * arm, cy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx, cy + dy * arm);
+    ctx.stroke();
+  };
+  corner(P, P, 1, 1); // top-left
+  corner(P + boxW, P, -1, 1); // top-right
+  corner(P, P + boxH, 1, -1); // bottom-left
+  corner(P + boxW, P + boxH, -1, -1); // bottom-right
 
   // Year.
   ctx.fillStyle = ink;

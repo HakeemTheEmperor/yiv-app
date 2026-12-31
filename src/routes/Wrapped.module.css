@@ -171,6 +171,24 @@
   opacity: 0.68;
 }
 
+/* Brand lockup in the kicker slot (cover + card). The wordmark brings its own
+   crop-frame; this just spaces it like the kicker it replaces. */
+.sceneBrand {
+  margin: 0 0 var(--space-4);
+}
+.cardBrand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.cardBrandYear {
+  font-family: var(--font-display);
+  font-weight: 360;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink-secondary);
+}
+
 .coverYear {
   font-family: var(--font-display);
   font-weight: 360;

@@ -10,7 +10,7 @@
 
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useWrapped } from "../api/hooks";
-import { Button, StateNote } from "../components";
+import { Button, StateNote, YivWordmark } from "../components";
 import type {
   WrappedContentState,
   WrappedScene,
@@ -271,7 +271,7 @@ function SceneView({
     case "cover": {
       const sub = contentState === "quieter" ? "a quieter year" : scene.data.label;
       return (
-        <Scene kicker="YIV wrapped">
+        <Scene brand={<YivWordmark cap={22} sublabel />}>
           <h1 className={styles.coverYear}>{scene.data.year}</h1>
           {sub && <p className={styles.coverSub}>{sub}</p>}
           <p className={styles.hint}>Tap to begin</p>
@@ -404,7 +404,14 @@ function SceneView({
         { label: "Moments", value: d.moments },
       ].filter((c) => c.value > 0);
       return (
-        <Scene kicker="The card">
+        <Scene
+          brand={
+            <div className={styles.cardBrand}>
+              <YivWordmark cap={15} />
+              <span className={styles.cardBrandYear}>{year}</span>
+            </div>
+          }
+        >
           <dl className={styles.cardGrid}>
             {cells.map((c) => (
               <div key={c.label} className={styles.stat}>
@@ -425,11 +432,25 @@ function SceneView({
   }
 }
 
-function Scene({ kicker, panel, children }: { kicker: string; panel?: "dark" | "accent"; children: ReactNode }) {
+function Scene({
+  kicker,
+  brand,
+  panel,
+  children,
+}: {
+  kicker?: string;
+  brand?: ReactNode;
+  panel?: "dark" | "accent";
+  children: ReactNode;
+}) {
   const panelClass = panel === "dark" ? styles.panelDark : panel === "accent" ? styles.panelAccent : "";
   return (
     <div className={`${styles.scene} ${panelClass}`}>
-      <p className={styles.kicker}>{kicker}</p>
+      {brand ? (
+        <div className={styles.sceneBrand}>{brand}</div>
+      ) : kicker ? (
+        <p className={styles.kicker}>{kicker}</p>
+      ) : null}
       {children}
     </div>
   );
