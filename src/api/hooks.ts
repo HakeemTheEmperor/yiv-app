@@ -29,6 +29,7 @@ export const keys = {
   records: (filters?: RecordFilters) => ["records", filters ?? {}] as const,
   editions: ["editions"] as const,
   githubConnection: ["github-connection"] as const,
+  wrapped: (year?: number) => ["wrapped", year ?? "current"] as const,
 };
 
 // --- queries ----------------------------------------------------------------
@@ -56,6 +57,12 @@ export function useRecords(filters: RecordFilters = {}) {
 
 export function useEditions() {
   return useQuery({ queryKey: keys.editions, queryFn: yiv.editions.list });
+}
+
+/** The wrapped for a year (default the current edition). Read-only; keyed by
+ *  year so switching editions refetches (v2). */
+export function useWrapped(year?: number) {
+  return useQuery({ queryKey: keys.wrapped(year), queryFn: () => yiv.wrapped.get(year) });
 }
 
 // --- mutations --------------------------------------------------------------

@@ -4,6 +4,7 @@ import { yiv } from "../sdk";
 import { useEdition } from "../app/edition";
 import { SelectionProvider } from "../app/selection";
 import { EditionPicker } from "./EditionPicker";
+import { Wrapped } from "./Wrapped";
 import { applyTheme, initialTheme, type Theme } from "../styles/theme";
 import styles from "./AppShell.module.css";
 
@@ -19,6 +20,7 @@ const sections = [
 export default function AppShell() {
   const { year } = useEdition();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [wrappedOpen, setWrappedOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(initialTheme);
 
   // The big mobile nameplate scrolls away; once it's gone the strip's compact
@@ -49,6 +51,9 @@ export default function AppShell() {
 
   const utility = (
     <div className={styles.utility}>
+      <button type="button" className={styles.link} onClick={() => setWrappedOpen(true)}>
+        Wrapped
+      </button>
       <button type="button" className={styles.link} onClick={toggleTheme}>
         {theme === "light" ? "Dark" : "Light"}
       </button>
@@ -88,13 +93,18 @@ export default function AppShell() {
           nameplate has scrolled away. */}
       <div className={styles.strip}>
         <span className={styles.wordmark}>YIV</span>
-        <button
-          type="button"
-          className={`${styles.stripYear} ${heroGone ? styles.stripYearShown : ""}`}
-          onClick={() => setPickerOpen(true)}
-        >
-          {year}
-        </button>
+        <div className={styles.stripRight}>
+          <button
+            type="button"
+            className={`${styles.stripYear} ${heroGone ? styles.stripYearShown : ""}`}
+            onClick={() => setPickerOpen(true)}
+          >
+            {year}
+          </button>
+          <button type="button" className={styles.stripWrapped} onClick={() => setWrappedOpen(true)}>
+            Wrapped
+          </button>
+        </div>
       </div>
 
       <main className={styles.page}>
@@ -129,6 +139,7 @@ export default function AppShell() {
       </nav>
 
       {pickerOpen && <EditionPicker onClose={() => setPickerOpen(false)} />}
+      {wrappedOpen && <Wrapped year={year} onClose={() => setWrappedOpen(false)} />}
     </div>
   );
 }

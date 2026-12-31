@@ -170,6 +170,11 @@
     background: var(--surface-page);
     border-bottom: 1px solid var(--rule);
   }
+  .stripRight {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
   .stripYear {
     font-family: var(--font-display);
     font-weight: 360;
@@ -185,6 +190,17 @@
   }
   .stripYearShown {
     opacity: 1;
+  }
+  .stripWrapped {
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
   }
 
   .hero {

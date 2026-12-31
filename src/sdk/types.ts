@@ -240,3 +240,86 @@ export interface RecordBulkSelection {
   filter?: RecordBulkFilter;
   year?: number;
 }
+
+// --- v2: the wrapped --------------------------------------------------------
+// The year-end reveal, computed on read by GET /api/wrapped (decisions/0021;
+// docs/wrapped-spec.md). The server decides every scene's `visible` flag and the
+// content state; the client holds no threshold logic. Scenes are discriminated
+// by `id`, so `data` narrows once the id is known.
+
+export type WrappedContentState = "future" | "nothing" | "quieter" | "full";
+
+export interface WrappedCoverScene {
+  id: "cover";
+  visible: boolean;
+  data: { year: number; label: string };
+}
+export interface WrappedHeadlineScene {
+  id: "headline";
+  visible: boolean;
+  data: { moments: number };
+}
+export interface WrappedThemeShare {
+  slug: string;
+  name: string;
+  pct: number;
+}
+export interface WrappedThemesScene {
+  id: "themes";
+  visible: boolean;
+  data: { top: WrappedThemeShare[] };
+}
+export interface WrappedPlanScene {
+  id: "plan";
+  visible: boolean;
+  data: {
+    planned: number;
+    done: number;
+    completion: number;
+    slipped: number;
+    pulledIn: number;
+    netDrift: number;
+    dropped: number;
+  };
+}
+export interface WrappedOssScene {
+  id: "oss";
+  visible: boolean;
+  data: { prs: number; repos: number; topRepo: string };
+}
+export interface WrappedBuiltScene {
+  id: "built";
+  visible: boolean;
+  data: { projects: number; roles: number; chips: string[] };
+}
+export interface WrappedRhythmScene {
+  id: "rhythm";
+  visible: boolean;
+  data: { months: number[]; loudest: string; quarter: number };
+}
+export interface WrappedCardScene {
+  id: "card";
+  visible: boolean;
+  data: { done: number; prs: number; projects: number; moments: number; topTheme: string };
+}
+
+/** One wrapped scene, discriminated by `id`. */
+export type WrappedScene =
+  | WrappedCoverScene
+  | WrappedHeadlineScene
+  | WrappedThemesScene
+  | WrappedPlanScene
+  | WrappedOssScene
+  | WrappedBuiltScene
+  | WrappedRhythmScene
+  | WrappedCardScene;
+
+/** The wrapped payload: meta + the ordered scenes (or a message for the
+ *  future / nothing states, where no scenes come down). */
+export interface WrappedPayload {
+  year: number;
+  editionState: EditionState;
+  contentState: WrappedContentState;
+  scenes?: WrappedScene[];
+  message?: string;
+}

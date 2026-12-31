@@ -30,6 +30,7 @@ import type {
   UpdateItemInput,
   UpdateRecordInput,
   UploadProgress,
+  WrappedPayload,
 } from "./types";
 
 export * from "./types";
@@ -197,6 +198,13 @@ export const yiv = {
   editions: {
     list: () => request<EditionsResponse>("GET", "/api/editions"),
     create: (year: number) => request<Edition>("POST", "/api/editions", { year }),
+  },
+
+  wrapped: {
+    /** The computed wrapped for a year (default the current edition). The
+     *  server tags each scene visible and picks the content state. */
+    get: (year?: number) =>
+      request<WrappedPayload>("GET", year ? `/api/wrapped?year=${year}` : "/api/wrapped"),
   },
 
   github: {
