@@ -1,7 +1,9 @@
 # yiv-app
 
 The **YIV** web client — a React + Vite + TypeScript SPA. YIV is a year-recorder
-(roadmap + records + year-end wrapped); v0 is the roadmap module.
+(roadmap + records + year-end wrapped). v1 adds a second surface — a
+chronological **Journal** of records with image uploads — alongside the
+**Roadmap**, with a year/edition switcher scoping both.
 
 ## Stack
 
@@ -24,6 +26,11 @@ Open `http://localhost:5173` and sign in with GitHub. In dev, Vite proxies `/api
 and `/auth` to the Go server at `http://localhost:8080` (override with the
 `YIV_API_TARGET` env var — see `vite.config.ts`), so the browser talks to one
 origin and the session cookie is first-party.
+
+The app has two surfaces — **Roadmap** and **Journal** — switched from the
+masthead (desktop) or the paper bottom bar (mobile); the year carets and the
+edition picker set the edition that scopes both. Run `make seed` in `yiv-server`
+to populate a demo roadmap and journal (with one image) to click through.
 
 The light/dark choice is persisted (`localStorage`, `data-theme` on `<html>`),
 and the UI respects `prefers-reduced-motion` and `prefers-color-scheme`.
