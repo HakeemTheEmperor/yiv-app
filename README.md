@@ -77,8 +77,11 @@ npm run build    # typecheck + production build -> dist/
 ```
 
 - **Output:** `dist/` — static assets (Pages builds this on every push to `main`).
-- **Routing:** it's a single-page app; `public/_redirects` (`/* /index.html 200`)
-  serves the shell for deep links / refreshes (SPA fallback).
+- **Routing:** it's a single-page app; Cloudflare Pages' built-in SPA behavior
+  serves `index.html` for any non-asset path, so deep links / refreshes resolve
+  with no `_redirects` file (a `/* /index.html 200` catch-all is rejected by
+  Pages' validator as a redirect loop). On another static host, configure the
+  equivalent `index.html` fallback.
 - **API origin:** in production the SPA and API are on **different subdomains**,
   so the SDK reaches the API cross-origin via **CORS** (the API allows
   `APP_ORIGIN` with credentials). Set the build var
