@@ -12,7 +12,7 @@
 //
 // Run: `npm run tokens` (also runs automatically before dev/build).
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -68,6 +68,24 @@ function typeStyleDecls(style, family) {
 }
 
 function build() {
+  // tokens.json lives in the sibling yiv-hq repo (the single source of truth).
+  // An isolated checkout — Cloudflare Pages, CI — has only yiv-app, so the
+  // source is absent. There the committed src/styles/tokens.css is used as-is;
+  // only a developer with both repos regenerates it (and commits the result).
+  if (!existsSync(TOKENS_JSON)) {
+    if (existsSync(OUT_CSS)) {
+      console.warn(
+        `tokens: ${TOKENS_JSON} not found (yiv-hq not checked out here); ` +
+          `using the committed ${OUT_CSS}.`,
+      )
+      return
+    }
+    throw new Error(
+      `tokens: ${TOKENS_JSON} not found and no committed ${OUT_CSS} to fall back to. ` +
+        `Check out yiv-hq alongside yiv-app, then run \`npm run tokens\`.`,
+    )
+  }
+
   const tokens = JSON.parse(readFileSync(TOKENS_JSON, 'utf8'))
   const { color, type, spacing, radius, shadow, breakpoint } = tokens
 

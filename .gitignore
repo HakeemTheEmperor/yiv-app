@@ -12,9 +12,6 @@ dist
 dist-ssr
 *.local
 
-# Generated from yiv-hq/design/tokens.json by scripts/build-tokens.mjs
-src/styles/tokens.css
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
